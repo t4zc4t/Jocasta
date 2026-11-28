@@ -10,13 +10,14 @@ No paid servers. Scheduled jobs on GitHub Actions fetch data from sources whose 
 
 Done so far:
 
-- dashboard shell with a map, sample records, search and filters (sample data only)
+- dashboard in two themes with a clustered map, search, filters, a date range and an event detail panel
 - live deploy to GitHub Pages on every push
 - evidence core in Python: sources, claims, evidence links and versioned events
 - append-only SQLite store that can replay what was known on any past date
-- read-only local API over the store
+- read-only local API over the store, which the dashboard uses when it's running
+- a source registry and an importer for UCDP GED
 
-Nothing real is connected yet. Every record on the site is synthetic.
+The public site still shows sample records only. Real UCDP data runs locally through the API.
 
 ## Phases
 
@@ -24,7 +25,7 @@ Nothing real is connected yet. Every record on the site is synthetic.
 
 The base everything else stands on. Sources with their licences, claims, links between claims and events, and full version history. Mostly done.
 
-Still to do: hook the dashboard up to the API, add a source registry file, and write ingestion code that turns raw source data into checked records.
+Still to do: get real data onto the public site, and a replay view in the dashboard.
 
 ### 2. First real data
 

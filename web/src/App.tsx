@@ -40,6 +40,7 @@ import {
 import { toRecords, toSignal } from "./data/fromApi";
 import {
   useApiEvents,
+  useApiRange,
   useApiSources,
   useApiStatus,
   type ApiStatus,
@@ -194,25 +195,13 @@ export default function App() {
   const closePanel = useCallback(() => setOpenEvent(null), []);
 
   const api = useApiStatus();
-  const apiEvents = useApiEvents(api.status);
+  const apiEvents = useApiEvents(api.status, from, to);
+  const dataRange = useApiRange(api.status);
   const apiSources = useApiSources(api.status);
   const live = apiEvents !== null;
 
-  // first and last day of the loaded events, used to bound the date boxes
-  const dataRange = useMemo(() => {
-    if (!apiEvents || apiEvents.length === 0) return null;
-    const days = apiEvents.map((e) => e.started_at.slice(0, 10)).sort();
-    return { first: days[0], last: days[days.length - 1] };
-  }, [apiEvents]);
-
-  // the date range only applies to real events, samples have no dates
-  const datedEvents = useMemo(() => {
-    if (!apiEvents) return null;
-    return apiEvents.filter((e) => {
-      const day = e.started_at.slice(0, 10);
-      return (!from || day >= from) && (!to || day <= to);
-    });
-  }, [apiEvents, from, to]);
+  // the api already filtered by date, samples have no dates
+  const datedEvents = apiEvents;
 
   const signals = useMemo(
     () => (datedEvents ? datedEvents.map(toSignal) : SIGNALS),

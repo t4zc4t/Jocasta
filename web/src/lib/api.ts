@@ -71,7 +71,11 @@ export type ApiEvent = {
 };
 
 // pulls events from the local api once it's online, null means "use samples"
-export function useApiEvents(status: ApiStatus): ApiEvent[] | null {
+export function useApiEvents(
+  status: ApiStatus,
+  from = "",
+  to = "",
+): ApiEvent[] | null {
   const [events, setEvents] = useState<ApiEvent[] | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -84,7 +88,10 @@ export function useApiEvents(status: ApiStatus): ApiEvent[] | null {
     let retry: number | undefined;
     // a cold start on a big database can be slow, so wait longer each retry
     const wait = 20000 + Math.min(attempt, 4) * 10000;
-    fetch(`${API_URL}/events?limit=${EVENT_LIMIT}`, {
+    const query = new URLSearchParams({ limit: String(EVENT_LIMIT) });
+    if (from) query.set("start", from);
+    if (to) query.set("end", to);
+    fetch(`${API_URL}/events?${query}`, {
       signal: AbortSignal.timeout(wait),
     })
       .then((response) => {
@@ -93,7 +100,8 @@ export function useApiEvents(status: ApiStatus): ApiEvent[] | null {
       })
       .then((body: ApiEvent[]) => {
         if (!stopped) {
-          setEvents(body.length > 0 ? body : null);
+          // an empty pick is still live data, only an empty database falls back
+          setEvents(body.length > 0 || from || to ? body : null);
         }
       })
       .catch(() => {
@@ -106,10 +114,35 @@ export function useApiEvents(status: ApiStatus): ApiEvent[] | null {
       stopped = true;
       window.clearTimeout(retry);
     };
-  }, [status, attempt]);
+  }, [status, attempt, from, to]);
 
   // stale events never show once the api goes away
   return status === "online" ? events : null;
+}
+
+export type ApiRange = { first: string; last: string; count: number };
+
+// first and last day across the whole database, not just what's loaded
+export function useApiRange(status: ApiStatus): ApiRange | null {
+  const [range, setRange] = useState<ApiRange | null>(null);
+
+  useEffect(() => {
+    if (status !== "online" || !API_URL) {
+      return;
+    }
+    let stopped = false;
+    fetch(`${API_URL}/events/range`, { signal: AbortSignal.timeout(20000) })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: ApiRange | null) => {
+        if (!stopped && body?.first) setRange(body);
+      })
+      .catch(() => {});
+    return () => {
+      stopped = true;
+    };
+  }, [status]);
+
+  return status === "online" ? range : null;
 }
 
 export type ApiSource = { id: string; name: string; attribution: string };

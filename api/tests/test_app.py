@@ -165,3 +165,22 @@ def test_claim_lookup(setup):
     claim = client.get(f"/claims/{link['claim_id']}").json()
     assert claim["source_id"] == "test-source"
     assert client.get(f"/claims/{uuid7()}").status_code == 404
+
+
+def test_events_date_filter(setup):
+    client, _ = setup
+    assert len(client.get("/events", params={"start": "2026-11-04"}).json()) == 1
+    assert client.get("/events", params={"start": "2026-11-05"}).json() == []
+    assert len(client.get("/events", params={"end": "2026-11-04"}).json()) == 1
+    assert client.get("/events", params={"end": "2026-11-03"}).json() == []
+    bad = client.get("/events", params={"start": "2026-11-05", "end": "2026-11-01"})
+    assert bad.status_code == 422
+
+
+def test_event_range(setup):
+    client, _ = setup
+    assert client.get("/events/range").json() == {
+        "first": "2026-11-04",
+        "last": "2026-11-04",
+        "count": 1,
+    }

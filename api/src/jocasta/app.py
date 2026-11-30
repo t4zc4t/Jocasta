@@ -10,7 +10,7 @@ It binds to localhost by default and should stay that way.
 
 import os
 from collections.abc import Iterator
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -75,20 +75,44 @@ def sources(store: StoreDep) -> list[Source]:
     return store.list_sources()
 
 
+def _visible_events(store: Store, as_of: datetime | None) -> list[Event]:
+    found = store.list_events(as_of)
+    # demo records only show while there's nothing real to show
+    real = [e for e in found if not is_demo(e)]
+    return real or found
+
+
 @app.get("/events")
 def events(
     store: StoreDep,
     as_of: AsOf = None,
+    start: Annotated[date | None, Query(description="Started on or after")] = None,
+    end: Annotated[date | None, Query(description="Started on or before")] = None,
     limit: Annotated[int, Query(ge=1, le=5000)] = 500,
 ) -> list[Event]:
     """Most recent events first, so a big import doesn't flood the dashboard."""
-    found = store.list_events(as_of)
-    # demo records only show while there's nothing real to show
-    real = [e for e in found if not is_demo(e)]
-    if real:
-        found = real
+    if start and end and start > end:
+        raise HTTPException(status_code=422, detail="start is after end")
+    found = [
+        e
+        for e in _visible_events(store, as_of)
+        if (not start or e.started_at.date() >= start)
+        and (not end or e.started_at.date() <= end)
+    ]
     found.sort(key=lambda e: e.started_at, reverse=True)
     return found[:limit]
+
+
+# has to come before /events/{event_id} or "range" is read as an id
+@app.get("/events/range")
+def event_range(store: StoreDep) -> dict[str, date | int | None]:
+    """First and last start date across every event, not just one page."""
+    days = [e.started_at.date() for e in _visible_events(store, None)]
+    return {
+        "first": min(days) if days else None,
+        "last": max(days) if days else None,
+        "count": len(days),
+    }
 
 
 @app.get("/events/{event_id}")

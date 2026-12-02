@@ -7,6 +7,9 @@ build/
 coverage/
 .vite/
 
+# Data files the site build makes from UCDP
+web/public/data/
+
 # Environment variables and secrets
 .env
 .env.*

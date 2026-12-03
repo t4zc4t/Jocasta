@@ -1,0 +1,111 @@
+import { useEffect, useState } from "react";
+import type { ApiEvent, ApiRange, ApiSource } from "./api";
+
+// the public site has no api, so the build ships the events as monthly
+// json files (python -m jocasta.export) and this reads those instead
+const DATA_URL = `${import.meta.env.BASE_URL}data/`;
+const EVENT_LIMIT = 5000;
+
+type Index = ApiRange & {
+  months: Record<string, number>;
+  sources: ApiSource[];
+};
+
+export type Published = {
+  events: ApiEvent[];
+  range: ApiRange;
+  sources: ApiSource[];
+};
+
+let index: Promise<Index | null> | undefined;
+const months = new Map<string, Promise<ApiEvent[]>>();
+
+function getJson<T>(name: string): Promise<T> {
+  return fetch(DATA_URL + name, { signal: AbortSignal.timeout(30000) }).then(
+    (response) => {
+      if (!response.ok) throw new Error(String(response.status));
+      return response.json() as Promise<T>;
+    },
+  );
+}
+
+function loadIndex(): Promise<Index | null> {
+  index ??= getJson<Index>("index.json")
+    .then((body) => (body.count > 0 ? body : null))
+    .catch(() => null);
+  return index;
+}
+
+function loadMonth(month: string): Promise<ApiEvent[]> {
+  let found = months.get(month);
+  if (!found) {
+    found = getJson<ApiEvent[]>(`events-${month}.json`);
+    // a failed month can be tried again on the next pick
+    found.catch(() => months.delete(month));
+    months.set(month, found);
+  }
+  return found;
+}
+
+// same answer the api gives: newest first, inside the dates, capped
+async function pick(from: string, to: string): Promise<Published | null> {
+  const found = await loadIndex();
+  if (!found) return null;
+
+  const all = Object.keys(found.months).sort().reverse();
+  let wanted: string[];
+  if (from || to) {
+    wanted = all.filter(
+      (m) => (!from || m >= from.slice(0, 7)) && (!to || m <= to.slice(0, 7)),
+    );
+  } else {
+    // no dates picked, so take the newest months until there's a full page
+    wanted = [];
+    let total = 0;
+    for (const m of all) {
+      if (total >= EVENT_LIMIT) break;
+      wanted.push(m);
+      total += found.months[m];
+    }
+  }
+
+  const loaded = (await Promise.all(wanted.map(loadMonth))).flat();
+  const events = loaded
+    .filter((e) => {
+      const day = e.started_at.slice(0, 10);
+      return (!from || day >= from) && (!to || day <= to);
+    })
+    .sort((a, b) => (a.started_at < b.started_at ? 1 : -1))
+    .slice(0, EVENT_LIMIT);
+
+  return {
+    events,
+    range: { first: found.first, last: found.last, count: found.count },
+    sources: found.sources,
+  };
+}
+
+export function usePublished(
+  enabled: boolean,
+  from = "",
+  to = "",
+): Published | null {
+  const [data, setData] = useState<Published | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let stopped = false;
+    pick(from, to)
+      .then((result) => {
+        if (!stopped) setData(result);
+      })
+      .catch(() => {
+        if (!stopped) setData(null);
+      });
+    return () => {
+      stopped = true;
+    };
+  }, [enabled, from, to]);
+
+  return enabled ? data : null;
+}

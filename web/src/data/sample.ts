@@ -225,6 +225,7 @@ export function buildMetrics(
   records: SampleRecord[],
   live: boolean,
   sources: SourceCandidate[] = SOURCE_CANDIDATES,
+  local = true,
 ): Metric[] {
   const connectedCount = sources.filter((s) => s.status === "CONNECTED").length;
   const reviewCount = signals.filter(needsReview).length;
@@ -235,8 +236,8 @@ export function buildMetrics(
     {
       label: live ? "Events" : "Sample signals",
       value: pad(signals.length),
-      detail: live ? "From the local API" : "Synthetic records",
-      change: live ? "Local" : "Demo",
+      detail: live ? (local ? "From the local API" : "From the published files") : "Synthetic records",
+      change: live ? (local ? "Local" : "Published") : "Demo",
       direction: "neutral",
       icon: Database,
       color: "blue",
@@ -264,8 +265,8 @@ export function buildMetrics(
     {
       label: "Sources connected",
       value: `${connectedCount}/${sources.length}`,
-      detail: connectedCount ? "Loaded in the local API" : "Connectors planned",
-      change: connectedCount ? "Local" : "Not live",
+      detail: connectedCount ? (local ? "Loaded in the local API" : "In the published files") : "Connectors planned",
+      change: connectedCount ? (local ? "Local" : "Published") : "Not live",
       direction: "neutral",
       icon: Activity,
       color: "green",

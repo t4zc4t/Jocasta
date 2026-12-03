@@ -45,6 +45,7 @@ import {
   useApiStatus,
   type ApiStatus,
 } from "./lib/api";
+import { usePublished } from "./lib/published";
 import { useTheme } from "./lib/theme";
 
 const EventPanel = lazy(() => import("./components/EventPanel"));
@@ -195,9 +196,19 @@ export default function App() {
   const closePanel = useCallback(() => setOpenEvent(null), []);
 
   const api = useApiStatus();
-  const apiEvents = useApiEvents(api.status, from, to);
-  const dataRange = useApiRange(api.status);
-  const apiSources = useApiSources(api.status);
+  const localEvents = useApiEvents(api.status, from, to);
+  const localRange = useApiRange(api.status);
+  const localSources = useApiSources(api.status);
+  const local = localEvents !== null;
+  // without a local api, read the data files the public build ships
+  const published = usePublished(
+    api.status === "none" || api.status === "offline",
+    from,
+    to,
+  );
+  const apiEvents = localEvents ?? published?.events ?? null;
+  const dataRange = localRange ?? published?.range ?? null;
+  const apiSources = local ? localSources : (published?.sources ?? localSources);
   const live = apiEvents !== null;
 
   // the api already filtered by date, samples have no dates
@@ -216,8 +227,8 @@ export default function App() {
     [apiSources],
   );
   const metrics = useMemo(
-    () => buildMetrics(signals, records, live, sources),
-    [signals, records, live, sources],
+    () => buildMetrics(signals, records, live, sources, local),
+    [signals, records, live, sources, local],
   );
   const attribution = apiSources
     .filter((s) => s.id !== "jocasta-demo")
@@ -344,7 +355,9 @@ export default function App() {
               </div>
               <p>
                 {live
-                  ? "Records are coming from your local evidence API."
+                  ? local
+                    ? "Records are coming from your local evidence API."
+                    : "Records are coming from the data files published with this site."
                   : "No local API found, so you're looking at sample records."}
               </p>
               <p>Nothing here is a live feed or official intelligence.</p>
@@ -373,10 +386,10 @@ export default function App() {
       </nav>
 
       <div className={`notice ${live ? "is-live" : ""}`}>
-        <strong>{live ? "Local data" : "Demonstration"}</strong>
+        <strong>{live ? (local ? "Local data" : "Published data") : "Demonstration"}</strong>
         <span>
           {live
-            ? `Records come from your local evidence API${attribution ? `, using ${attribution}` : ""}. Historical data, not a live feed.`
+            ? `Records come from ${local ? "your local evidence API" : "the data files published with this site"}${attribution ? `, using ${attribution}` : ""}. Historical data, not a live feed.`
             : "Every record and marker here is a synthetic placeholder. No live feeds are connected."}
         </span>
       </div>
@@ -444,7 +457,7 @@ export default function App() {
             <div className="card-head">
               <div>
                 <h2>Map</h2>
-                <p>{live ? "Newest records from the local API" : "Sample records"}</p>
+                <p>{live ? (local ? "Newest records from the local API" : "Newest published records") : "Sample records"}</p>
               </div>
               <button
                 type="button"
@@ -462,7 +475,7 @@ export default function App() {
                 <WorldMap activeLayers={layers} records={records} />
               </Suspense>
               <span className="map-count">
-                {pad(records.length)} {live ? "local records" : "sample records"}
+                {pad(records.length)} {live ? (local ? "local records" : "published records") : "sample records"}
               </span>
               <div className="legend">
                 {LAYERS.map((layer) => {

@@ -36,6 +36,12 @@ def export(store: Store, out: Path) -> dict[str, object]:
         "last": max(days) if days else None,
         "count": len(days),
         "months": {m: len(rows) for m, rows in sorted(months.items())},
+        # the site has to credit these, same as the api's /sources
+        "sources": [
+            {"id": s.id, "name": s.name, "attribution": s.attribution}
+            for s in store.list_sources()
+            if s.id != "jocasta-demo"
+        ],
     }
     (out / "index.json").write_text(json.dumps(index, indent=1), encoding="utf-8")
     return index

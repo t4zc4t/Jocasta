@@ -29,11 +29,18 @@ def test_export_writes_months_and_index(tmp_path):
     assert len(rows) == count
     assert all(r["started_at"].startswith(month) for r in rows)
     assert {"event_id", "title", "place", "started_at"} <= rows[0].keys()
+    assert [s["id"] for s in index["sources"]] == ["ucdp-ged"]
 
 
 def test_empty_store_exports_empty_index(tmp_path):
     index = export(Store(tmp_path / "x.db"), tmp_path / "out")
-    assert index == {"first": None, "last": None, "count": 0, "months": {}}
+    assert index == {
+        "first": None,
+        "last": None,
+        "count": 0,
+        "months": {},
+        "sources": [],
+    }
 
 
 def test_main_reads_db_from_env(tmp_path, monkeypatch, capsys):

@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { loadEventDetail, type EventDetail } from "../lib/api";
+import { loadEventDetail, type ApiVersion, type EventDetail } from "../lib/api";
 
 type Props = {
   eventId: string;
   onClose: () => void;
+  // the public site has no api, so it passes the record it already loaded
+  record?: ApiVersion;
 };
 
 type State =
@@ -28,10 +30,14 @@ function independence(value: boolean | null) {
   return "independence not checked";
 }
 
-export default function EventPanel({ eventId, onClose }: Props) {
-  const [state, setState] = useState<State>({ kind: "loading" });
+export default function EventPanel({ eventId, onClose, record }: Props) {
+  const [fetched, setState] = useState<State>({ kind: "loading" });
+  const state: State = record
+    ? { kind: "ready", detail: { history: [record], evidence: [] } }
+    : fetched;
 
   useEffect(() => {
+    if (record) return;
     let stopped = false;
     loadEventDetail(eventId)
       .then((detail) => {
@@ -43,7 +49,7 @@ export default function EventPanel({ eventId, onClose }: Props) {
     return () => {
       stopped = true;
     };
-  }, [eventId]);
+  }, [eventId, record]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -95,7 +101,11 @@ export default function EventPanel({ eventId, onClose }: Props) {
 
             <h3>Evidence</h3>
             {state.detail.evidence.length === 0 && (
-              <p className="panel-note">No evidence linked yet.</p>
+              <p className="panel-note">
+                {record
+                  ? "Evidence links only come with the local API for now. This is the published record."
+                  : "No evidence linked yet."}
+              </p>
             )}
             <ul className="panel-list">
               {state.detail.evidence.map(({ link, claim }) => (

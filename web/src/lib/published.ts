@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ApiEvent, ApiRange, ApiSource } from "./api";
+import type { ApiRange, ApiSource, ApiVersion } from "./api";
 
 // the public site has no api, so the build ships the events as monthly
 // json files (python -m jocasta.export) and this reads those instead
@@ -12,13 +12,13 @@ type Index = ApiRange & {
 };
 
 export type Published = {
-  events: ApiEvent[];
+  events: ApiVersion[];
   range: ApiRange;
   sources: ApiSource[];
 };
 
 let index: Promise<Index | null> | undefined;
-const months = new Map<string, Promise<ApiEvent[]>>();
+const months = new Map<string, Promise<ApiVersion[]>>();
 
 function getJson<T>(name: string): Promise<T> {
   return fetch(DATA_URL + name, { signal: AbortSignal.timeout(30000) }).then(
@@ -36,10 +36,10 @@ function loadIndex(): Promise<Index | null> {
   return index;
 }
 
-function loadMonth(month: string): Promise<ApiEvent[]> {
+function loadMonth(month: string): Promise<ApiVersion[]> {
   let found = months.get(month);
   if (!found) {
-    found = getJson<ApiEvent[]>(`events-${month}.json`);
+    found = getJson<ApiVersion[]>(`events-${month}.json`);
     // a failed month can be tried again on the next pick
     found.catch(() => months.delete(month));
     months.set(month, found);

@@ -612,7 +612,15 @@ export default function App() {
 
       {openEvent && (
         <Suspense fallback={null}>
-          <EventPanel eventId={openEvent} onClose={closePanel} />
+          <EventPanel
+            eventId={openEvent}
+            onClose={closePanel}
+            record={
+              local
+                ? undefined
+                : published?.events.find((e) => e.event_id === openEvent)
+            }
+          />
         </Suspense>
       )}
 

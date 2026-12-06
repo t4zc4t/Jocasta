@@ -2,7 +2,7 @@
 
 A free, open source research site for following what's happening in the world, where every conclusion can be traced back to the evidence behind it.
 
-Live (sample data only for now): https://t4zc4t.github.io/Jocasta/
+Live: https://t4zc4t.github.io/Jocasta/
 
 The name comes from the fictional AI in Marvel. This is an independent project and isn't affiliated with or endorsed by Marvel.
 
@@ -12,7 +12,7 @@ Most dashboards show you a dot on a map and expect you to trust it. I want Jocas
 
 ## Where it stands
 
-Still early. The public site only shows sample records. Real data so far comes from one source, the UCDP Georeferenced Event Dataset, and only runs on your own machine through the local API.
+Still early. Real data so far comes from one source, the UCDP Georeferenced Event Dataset, for 2025. The public site shows it from static data files, and your own machine can run the full local API on top of it.
 
 What works today:
 
@@ -23,8 +23,29 @@ What works today:
 - an append-only SQLite store that refuses edits and deletes, and can replay what was known at any past moment
 - a read-only local API over that store, which the dashboard picks up when it's running
 - an importer for UCDP GED that rounds every position to about 11 km
+- a data export that the site build runs, so the public site shows real events without a server
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## How it works
+
+Every record goes through three steps:
+
+1. **Observe.** A record is captured with a timestamp from a source listed in `api/src/jocasta/sources.toml`, along with that source's licence and terms.
+2. **Corroborate.** It's traced back to where it came from, and other sources are checked for agreement that's actually independent, not one report repeated.
+3. **Assess.** A judgement is recorded with its uncertainty. Nothing is ever overwritten: a change is a new version, so you can still see what was known on any earlier date.
+
+Where the data comes from on screen:
+
+- **Local data.** The local API is running on your machine, so the dashboard reads the evidence store directly, including the evidence behind each event.
+- **Published data.** No API, so the dashboard reads the monthly data files the GitHub Pages build makes. On every deploy it downloads UCDP GED, imports a year and runs `python -m jocasta.export`. These files carry the events and their history, and evidence links are still to come.
+- **Demonstration.** Neither is there, so it shows synthetic sample records.
+
+A few rules the map follows:
+
+- Everything is historical. Nothing is a live feed, and there are no live or operational positions.
+- UCDP positions are rounded to about 11 km.
+- No country borders are drawn, and place names imply no position on any disputed territory.
 
 ## Layout
 

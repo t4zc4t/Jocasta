@@ -356,11 +356,11 @@ export default function App() {
               <p>
                 {live
                   ? local
-                    ? "Records are coming from your local evidence API."
-                    : "Records are coming from the data files published with this site."
-                  : "No local API found, so you're looking at sample records."}
+                    ? "Local API connected."
+                    : "Published data files."
+                  : "Sample records, no API found."}
               </p>
-              <p>Nothing here is a live feed or official intelligence.</p>
+              <p>Not a live feed or official intelligence.</p>
             </div>
           )}
         </div>
@@ -389,8 +389,8 @@ export default function App() {
         <strong>{live ? (local ? "Local data" : "Published data") : "Demonstration"}</strong>
         <span>
           {live
-            ? `Records come from ${local ? "your local evidence API" : "the data files published with this site"}${attribution ? `, using ${attribution}` : ""}. Historical data, not a live feed.`
-            : "Every record and marker here is a synthetic placeholder. No live feeds are connected."}
+            ? `${attribution || "Local API"} · historical, not live`
+            : "Synthetic placeholders only"}
         </span>
       </div>
 
@@ -502,10 +502,9 @@ export default function App() {
             <p className="fine-print">
               <ShieldCheck size={13} />
               {live
-                ? "Historical records, positions rounded to about 11 km. No live or operational positions."
-                : "Synthetic coordinates only. Nothing real is shown."}{" "}
-              Borders are not drawn, and place names imply no position on disputed
-              territory.
+                ? "Positions rounded to ~11 km."
+                : "Synthetic positions."}{" "}
+              No borders drawn, no position on disputed territory.
             </p>
           </article>
 
@@ -592,19 +591,19 @@ export default function App() {
             <ol className="method">
               <li>
                 <strong>Observe</strong>
-                <span>Capture a timestamped record from a registered source.</span>
+                <span>Record it from a known source</span>
               </li>
               <li>
                 <strong>Corroborate</strong>
-                <span>Trace it to its origin and check for independent agreement.</span>
+                <span>Trace it, look for independent agreement</span>
               </li>
               <li>
                 <strong>Assess</strong>
-                <span>Record a judgement with its uncertainty, never overwrite the past.</span>
+                <span>Judge it, keep every past version</span>
               </li>
             </ol>
-            <a className="more" href="https://github.com/t4zc4t/Jocasta/blob/main/docs/ROADMAP.md">
-              Read the roadmap <ArrowUpRight size={13} />
+            <a className="more" href="https://github.com/t4zc4t/Jocasta#how-it-works">
+              How it works <ArrowUpRight size={13} />
             </a>
           </article>
         </section>

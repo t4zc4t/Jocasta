@@ -152,7 +152,7 @@ function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
       const detail = document.createElement("p");
       detail.textContent =
         text("detail") ||
-        "Synthetic demonstration data. This is not a real-world event or live intelligence.";
+        "Synthetic demo record.";
       content.append(detail);
 
       if (text("source")) {

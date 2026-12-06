@@ -103,7 +103,7 @@ export default function EventPanel({ eventId, onClose, record }: Props) {
             {state.detail.evidence.length === 0 && (
               <p className="panel-note">
                 {record
-                  ? "Evidence links only come with the local API for now. This is the published record."
+                  ? "Evidence links need the local API."
                   : "No evidence linked yet."}
               </p>
             )}

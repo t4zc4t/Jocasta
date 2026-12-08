@@ -16,7 +16,7 @@ concurrency:
 
 env:
   GED_VERSION: "261"
-  GED_YEAR: "2025"
+  GED_YEARS: "2024 2025"
 
 jobs:
   build:
@@ -39,7 +39,8 @@ jobs:
           [ -f data/ged.zip ] || curl -fsSL -o data/ged.zip "https://ucdp.uu.se/downloads/ged/ged${GED_VERSION}-csv.zip"
           unzip -oq data/ged.zip -d data
           export JOCASTA_DB=data/site.db
-          uv run python -m jocasta.importers.ucdp data/GEDEvent_v*.csv --year "$GED_YEAR"
+          years=(); for y in $GED_YEARS; do years+=(--year "$y"); done
+          uv run python -m jocasta.importers.ucdp data/GEDEvent_v*.csv "${years[@]}"
           uv run python -m jocasta.export ../web/public/data
       - uses: actions/setup-node@v7
         with:

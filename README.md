@@ -12,7 +12,7 @@ Most dashboards show you a dot on a map and expect you to trust it. I want Jocas
 
 ## Where it stands
 
-Still early. Real data so far comes from one source, the UCDP Georeferenced Event Dataset, for 2025. The public site shows it from static data files, and your own machine can run the full local API on top of it.
+Still early. Real data so far comes from one source, the UCDP Georeferenced Event Dataset, for 2024 and 2025. The public site shows it from static data files, and your own machine can run the full local API on top of it.
 
 What works today:
 
@@ -38,7 +38,7 @@ Every record goes through three steps:
 Where the data comes from on screen:
 
 - **Local data.** The local API is running on your machine, so the dashboard reads the evidence store directly, including the evidence behind each event.
-- **Published data.** No API, so the dashboard reads the monthly data files the GitHub Pages build makes. On every deploy it downloads UCDP GED, imports a year and runs `python -m jocasta.export`. These files carry the events and their history, and evidence links are still to come.
+- **Published data.** No API, so the dashboard reads the monthly data files the GitHub Pages build makes. On every deploy it downloads UCDP GED, imports the years set in the workflow and runs `python -m jocasta.export`. These files carry the events and their history, and evidence links are still to come.
 - **Demonstration.** Neither is there, so it shows synthetic sample records.
 
 A few rules the map follows:

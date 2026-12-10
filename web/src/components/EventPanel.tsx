@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { loadEventDetail, type ApiVersion, type EventDetail } from "../lib/api";
+import { loadPublishedDetail } from "../lib/published";
 
 type Props = {
   eventId: string;
@@ -31,15 +32,11 @@ function independence(value: boolean | null) {
 }
 
 export default function EventPanel({ eventId, onClose, record }: Props) {
-  const [fetched, setState] = useState<State>({ kind: "loading" });
-  const state: State = record
-    ? { kind: "ready", detail: { history: [record], evidence: [] } }
-    : fetched;
+  const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
-    if (record) return;
     let stopped = false;
-    loadEventDetail(eventId)
+    (record ? loadPublishedDetail(record) : loadEventDetail(eventId))
       .then((detail) => {
         if (!stopped) setState({ kind: "ready", detail });
       })
@@ -82,7 +79,7 @@ export default function EventPanel({ eventId, onClose, record }: Props) {
 
         {state.kind === "loading" && <p className="panel-note">Loading…</p>}
         {state.kind === "error" && (
-          <p className="panel-note">Couldn't load this event from the API.</p>
+          <p className="panel-note">Couldn't load this event.</p>
         )}
 
         {latest && state.kind === "ready" && (
@@ -101,11 +98,7 @@ export default function EventPanel({ eventId, onClose, record }: Props) {
 
             <h3>Evidence</h3>
             {state.detail.evidence.length === 0 && (
-              <p className="panel-note">
-                {record
-                  ? "Evidence links need the local API."
-                  : "No evidence linked yet."}
-              </p>
+              <p className="panel-note">No evidence linked yet.</p>
             )}
             <ul className="panel-list">
               {state.detail.evidence.map(({ link, claim }) => (

@@ -22,7 +22,7 @@ def test_export_writes_months_and_index(tmp_path):
     index = export(store, tmp_path / "out")
     files = sorted(p.name for p in (tmp_path / "out").iterdir())
     assert "index.json" in files
-    assert len(files) == len(index["months"]) + 1
+    assert len(files) == 2 * len(index["months"]) + 1
     assert sum(index["months"].values()) == index["count"] == len(store.list_events())
     month, count = next(iter(index["months"].items()))
     rows = json.loads((tmp_path / "out" / f"events-{month}.json").read_text())
@@ -30,6 +30,13 @@ def test_export_writes_months_and_index(tmp_path):
     assert all(r["started_at"].startswith(month) for r in rows)
     assert {"event_id", "title", "place", "started_at"} <= rows[0].keys()
     assert [s["id"] for s in index["sources"]] == ["ucdp-ged"]
+    detail = json.loads((tmp_path / "out" / f"evidence-{month}.json").read_text())
+    first = detail[rows[0]["event_id"]]
+    assert first["evidence"][0]["claim"]["source_id"] == "ucdp-ged"
+    assert (
+        first["evidence"][0]["link"]["claim_id"] == first["evidence"][0]["claim"]["id"]
+    )
+    assert "history" not in first
 
 
 def test_empty_store_exports_empty_index(tmp_path):

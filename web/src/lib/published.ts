@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ApiRange, ApiSource, ApiVersion } from "./api";
+import type { ApiRange, ApiSource, ApiVersion, EventDetail } from "./api";
 
 // the public site has no api, so the build ships the events as monthly
 // json files (python -m jocasta.export) and this reads those instead
@@ -19,6 +19,7 @@ export type Published = {
 
 let index: Promise<Index | null> | undefined;
 const months = new Map<string, Promise<ApiVersion[]>>();
+const evidence = new Map<string, Promise<Record<string, Partial<EventDetail>>>>();
 
 function getJson<T>(name: string): Promise<T> {
   return fetch(DATA_URL + name, { signal: AbortSignal.timeout(30000) }).then(
@@ -45,6 +46,26 @@ function loadMonth(month: string): Promise<ApiVersion[]> {
     months.set(month, found);
   }
   return found;
+}
+
+// evidence comes in its own monthly file, only once a panel asks for it
+export async function loadPublishedDetail(
+  record: ApiVersion,
+): Promise<EventDetail> {
+  const month = record.started_at.slice(0, 7);
+  let found = evidence.get(month);
+  if (!found) {
+    found = getJson<Record<string, Partial<EventDetail>>>(
+      `evidence-${month}.json`,
+    );
+    found.catch(() => evidence.delete(month));
+    evidence.set(month, found);
+  }
+  const detail = (await found)[record.event_id] ?? {};
+  return {
+    history: detail.history ?? [record],
+    evidence: detail.evidence ?? [],
+  };
 }
 
 // same answer the api gives: newest first, inside the dates, capped

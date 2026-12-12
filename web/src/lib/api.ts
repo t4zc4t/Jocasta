@@ -75,6 +75,7 @@ export function useApiEvents(
   status: ApiStatus,
   from = "",
   to = "",
+  asOf = "",
 ): ApiEvent[] | null {
   const [events, setEvents] = useState<ApiEvent[] | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -91,6 +92,8 @@ export function useApiEvents(
     const query = new URLSearchParams({ limit: String(EVENT_LIMIT) });
     if (from) query.set("start", from);
     if (to) query.set("end", to);
+    // replay: what the store knew at the end of that day
+    if (asOf) query.set("as_of", `${asOf}T23:59:59Z`);
     fetch(`${API_URL}/events?${query}`, {
       signal: AbortSignal.timeout(wait),
     })
@@ -101,7 +104,7 @@ export function useApiEvents(
       .then((body: ApiEvent[]) => {
         if (!stopped) {
           // an empty pick is still live data, only an empty database falls back
-          setEvents(body.length > 0 || from || to ? body : null);
+          setEvents(body.length > 0 || from || to || asOf ? body : null);
         }
       })
       .catch(() => {
@@ -114,7 +117,7 @@ export function useApiEvents(
       stopped = true;
       window.clearTimeout(retry);
     };
-  }, [status, attempt, from, to]);
+  }, [status, attempt, from, to, asOf]);
 
   // stale events never show once the api goes away
   return status === "online" ? events : null;

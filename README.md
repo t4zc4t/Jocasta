@@ -37,7 +37,7 @@ Every record goes through three steps:
 
 Where the data comes from on screen:
 
-- **Local data.** The local API is running on your machine, so the dashboard reads the evidence store directly, including the evidence behind each event.
+- **Local data.** The local API is running on your machine, so the dashboard reads the evidence store directly, including the evidence behind each event. The "As of" box replays the dashboard as it was known at the end of a past day.
 - **Published data.** No API, so the dashboard reads the monthly data files the GitHub Pages build makes. On every deploy it downloads UCDP GED, imports the years set in the workflow and runs `python -m jocasta.export`. These files carry the events, their history and the evidence behind them.
 - **Demonstration.** Neither is there, so it shows synthetic sample records.
 

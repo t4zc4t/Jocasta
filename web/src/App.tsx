@@ -50,6 +50,9 @@ import { useTheme } from "./lib/theme";
 
 const EventPanel = lazy(() => import("./components/EventPanel"));
 
+// the replay box can't go past today
+const TODAY = new Date().toISOString().slice(0, 10);
+
 // maplibre is most of the bundle, so load it in its own chunk
 const WorldMap = lazy(() => import("./components/WorldMap"));
 
@@ -189,6 +192,7 @@ export default function App() {
   const [openEvent, setOpenEvent] = useState<string | null>(null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [asOf, setAsOf] = useState("");
 
   const searchRef = useRef<HTMLInputElement | null>(null);
   const notesRef = useRef<HTMLDivElement | null>(null);
@@ -196,7 +200,7 @@ export default function App() {
   const closePanel = useCallback(() => setOpenEvent(null), []);
 
   const api = useApiStatus();
-  const localEvents = useApiEvents(api.status, from, to);
+  const localEvents = useApiEvents(api.status, from, to, asOf);
   const localRange = useApiRange(api.status);
   const localSources = useApiSources(api.status);
   const local = localEvents !== null;
@@ -425,18 +429,30 @@ export default function App() {
                 onChange={(e) => setTo(e.target.value)}
               />
             </label>
+            {local && (
+              <label>
+                As of
+                <input
+                  type="date"
+                  value={asOf}
+                  max={TODAY}
+                  onChange={(e) => setAsOf(e.target.value)}
+                />
+              </label>
+            )}
             {dataRange && (
               <span className="dates-hint">
                 Data covers {dataRange.first} to {dataRange.last}
               </span>
             )}
-            {(from || to) && (
+            {(from || to || asOf) && (
               <button
                 type="button"
                 className="ghost-btn"
                 onClick={() => {
                   setFrom("");
                   setTo("");
+                  setAsOf("");
                 }}
               >
                 <X size={13} />

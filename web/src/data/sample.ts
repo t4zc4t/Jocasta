@@ -142,7 +142,8 @@ export const LAYERS: MapLayer[] = [
     id: "sites",
     label: "Sites",
     icon: Building2,
-    color: "#B9AD98",
+    // cooler than air's sand, so the two read apart on the map
+    color: "#8C9AB8",
     mapLayerId: "demo-sites",
   },
 ];

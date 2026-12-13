@@ -38,79 +38,82 @@ function toGeoJson(records: SampleRecord[]) {
   };
 }
 
+const sourceId = (layer: LayerId) => `jocasta-${layer}`;
+const clusterId = (layer: LayerId) => `clusters-${layer}`;
+const countId = (layer: LayerId) => `cluster-count-${layer}`;
+
+// events keep the brighter red, the map's colour filter dulls the theme one
+const CLUSTER_COLOUR: Partial<Record<LayerId, string>> = { events: "#FF1030" };
+
 function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
-  // thousands of real points would just be a red smear, so group them
-  map.addSource("jocasta-demo-records", {
-    type: "geojson",
-    data: toGeoJson(records),
-    cluster: true,
-    clusterRadius: 42,
-    clusterMaxZoom: 6,
-  });
-
-  map.addLayer({
-    id: "clusters",
-    type: "circle",
-    source: "jocasta-demo-records",
-    filter: ["has", "point_count"],
-    paint: {
-      // brighter than the theme red, the map's colour filter dulls it
-      "circle-color": "#FF1030",
-      "circle-opacity": 0.92,
-      "circle-radius": ["step", ["get", "point_count"], 12, 25, 16, 250, 21, 2500, 27],
-      "circle-stroke-width": 2,
-      "circle-stroke-color": "#0B0909",
-    },
-  });
-
-  map.addLayer({
-    id: "cluster-count",
-    type: "symbol",
-    source: "jocasta-demo-records",
-    filter: ["has", "point_count"],
-    layout: {
-      "text-field": ["get", "point_count_abbreviated"],
-      "text-font": ["Noto Sans Regular"],
-      "text-size": 11,
-      "text-allow-overlap": true,
-    },
-    paint: { "text-color": "#EDE6DA" },
-  });
-
-  map.on("click", "clusters", async (event) => {
-    const feature = event.features?.[0];
-    const id = feature?.properties?.cluster_id;
-    const source = map.getSource("jocasta-demo-records") as
-      | GeoJSONSource
-      | undefined;
-    if (!source || typeof id !== "number" || feature?.geometry.type !== "Point") {
-      return;
-    }
-    const zoom = await source.getClusterExpansionZoom(id);
-    map.easeTo({
-      center: feature.geometry.coordinates as [number, number],
-      zoom,
+  // each layer clusters on its own, so a cluster's colour says what's in it
+  for (const layer of LAYERS) {
+    map.addSource(sourceId(layer.id), {
+      type: "geojson",
+      data: toGeoJson(records.filter((r) => r.kind === layer.id)),
+      cluster: true,
+      clusterRadius: 42,
+      clusterMaxZoom: 6,
     });
-  });
 
-  map.on("mouseenter", "clusters", () => {
-    map.getCanvas().style.cursor = "pointer";
-  });
+    map.addLayer({
+      id: clusterId(layer.id),
+      type: "circle",
+      source: sourceId(layer.id),
+      filter: ["has", "point_count"],
+      paint: {
+        "circle-color": CLUSTER_COLOUR[layer.id] ?? layer.color,
+        "circle-opacity": 0.92,
+        "circle-radius": ["step", ["get", "point_count"], 12, 25, 16, 250, 21, 2500, 27],
+        "circle-stroke-width": 2,
+        "circle-stroke-color": "#0B0909",
+      },
+    });
 
-  map.on("mouseleave", "clusters", () => {
-    map.getCanvas().style.cursor = "";
-  });
+    map.addLayer({
+      id: countId(layer.id),
+      type: "symbol",
+      source: sourceId(layer.id),
+      filter: ["has", "point_count"],
+      layout: {
+        "text-field": ["get", "point_count_abbreviated"],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 11,
+        "text-allow-overlap": true,
+      },
+      // light text on the red, dark on the paler layer colours
+      paint: { "text-color": layer.id === "events" ? "#EDE6DA" : "#0B0909" },
+    });
+
+    map.on("click", clusterId(layer.id), async (event) => {
+      const feature = event.features?.[0];
+      const id = feature?.properties?.cluster_id;
+      const source = map.getSource(sourceId(layer.id)) as GeoJSONSource | undefined;
+      if (!source || typeof id !== "number" || feature?.geometry.type !== "Point") {
+        return;
+      }
+      const zoom = await source.getClusterExpansionZoom(id);
+      map.easeTo({
+        center: feature.geometry.coordinates as [number, number],
+        zoom,
+      });
+    });
+
+    map.on("mouseenter", clusterId(layer.id), () => {
+      map.getCanvas().style.cursor = "pointer";
+    });
+
+    map.on("mouseleave", clusterId(layer.id), () => {
+      map.getCanvas().style.cursor = "";
+    });
+  }
 
   for (const layer of LAYERS) {
     map.addLayer({
       id: layer.mapLayerId,
       type: "circle",
-      source: "jocasta-demo-records",
-      filter: [
-        "all",
-        ["!", ["has", "point_count"]],
-        ["==", ["get", "kind"], layer.id],
-      ],
+      source: sourceId(layer.id),
+      filter: ["!", ["has", "point_count"]],
       paint: {
         "circle-radius": 6,
         "circle-color": layer.color,
@@ -248,12 +251,14 @@ export default function WorldMap({ activeLayers, records }: WorldMapProps) {
     }
 
     for (const layer of LAYERS) {
-      if (map.getLayer(layer.mapLayerId)) {
-        map.setLayoutProperty(
-          layer.mapLayerId,
-          "visibility",
-          activeLayers[layer.id] ? "visible" : "none",
-        );
+      for (const id of [layer.mapLayerId, clusterId(layer.id), countId(layer.id)]) {
+        if (map.getLayer(id)) {
+          map.setLayoutProperty(
+            id,
+            "visibility",
+            activeLayers[layer.id] ? "visible" : "none",
+          );
+        }
       }
     }
   }, [activeLayers, mapReady]);
@@ -263,12 +268,14 @@ export default function WorldMap({ activeLayers, records }: WorldMapProps) {
     if (!mapReady) {
       return;
     }
-    const source = mapRef.current?.getSource("jocasta-demo-records") as
-      | GeoJSONSource
-      | undefined;
-    // clusters mix every layer, so filter the data itself by the toggles
-    source?.setData(toGeoJson(records.filter((r) => activeLayers[r.kind])));
-  }, [records, activeLayers, mapReady]);
+    // toggles only hide layers, so the data just follows the records
+    for (const layer of LAYERS) {
+      const source = mapRef.current?.getSource(sourceId(layer.id)) as
+        | GeoJSONSource
+        | undefined;
+      source?.setData(toGeoJson(records.filter((r) => r.kind === layer.id)));
+    }
+  }, [records, mapReady]);
 
   return (
     <>

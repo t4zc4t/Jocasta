@@ -1494,3 +1494,23 @@ a.panel-small {
   font-family: "DM Mono", monospace;
   font-size: 11px;
 }
+
+.watch-list .watch-kind {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.watch-list .watch-what {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.watch-list .watch-time {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.watch-list .watch-where {
+  grid-column: 2 / 4;
+  grid-row: 2;
+}

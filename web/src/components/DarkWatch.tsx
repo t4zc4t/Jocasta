@@ -137,11 +137,13 @@ export default function DarkWatch() {
               ))}
           </ul>
           <p className="fine-print">
-            Aircraft data:{" "}
-            <a href="https://adsb.fi" target="_blank" rel="noreferrer">
-              adsb.fi
-            </a>
-            . Only aircraft that broadcast. Positions rounded to ~11 km.
+            <span>
+              Aircraft data:{" "}
+              <a href="https://adsb.fi" target="_blank" rel="noreferrer">
+                adsb.fi
+              </a>
+              . Only aircraft that broadcast. Positions rounded to ~11 km.
+            </span>
           </p>
         </>
       )}

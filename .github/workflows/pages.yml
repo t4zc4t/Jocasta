@@ -17,6 +17,8 @@ concurrency:
 env:
   GED_VERSION: "261"
   GED_YEARS: "2024 2025"
+  # the last day of GDELT, in 15 minute files
+  GDELT_FILES: "96"
 
 jobs:
   build:
@@ -41,6 +43,7 @@ jobs:
           export JOCASTA_DB=data/site.db
           years=(); for y in $GED_YEARS; do years+=(--year "$y"); done
           uv run python -m jocasta.importers.ucdp data/GEDEvent_v*.csv "${years[@]}"
+          uv run python -m jocasta.importers.gdelt --files "$GDELT_FILES" || echo "GDELT skipped this deploy"
           uv run python -m jocasta.export ../web/public/data
       - uses: actions/setup-node@v7
         with:

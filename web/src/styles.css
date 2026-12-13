@@ -363,6 +363,12 @@ kbd {
   border-left-color: var(--red);
 }
 
+.notice a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .notice strong {
   flex: none;
   color: var(--text);
@@ -1014,6 +1020,14 @@ kbd {
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+a.panel-small {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--red-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .event-panel h2 {

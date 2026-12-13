@@ -118,6 +118,16 @@ export default function EventPanel({
                     {independence(link.independent)}
                   </span>
                   <p>{claim ? claim.text : "Claim couldn't be loaded."}</p>
+                  {claim?.url && (
+                    <a
+                      className="panel-small"
+                      href={claim.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Open source
+                    </a>
+                  )}
                   {claim && (
                     <span className="panel-small">
                       Captured {day(claim.retrieved_at)}

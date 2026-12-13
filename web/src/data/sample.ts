@@ -185,9 +185,10 @@ export const SOURCE_CANDIDATES: SourceCandidate[] = [
   },
   {
     name: "GDELT",
-    description: "News and event discovery",
+    description: "News-coded events, unverified",
     status: "NOT CONNECTED",
     icon: Radio,
+    sourceId: "gdelt",
   },
   {
     name: "Aviation data",

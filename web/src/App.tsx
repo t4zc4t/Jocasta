@@ -1,4 +1,5 @@
 import {
+  Fragment,
   Suspense,
   lazy,
   useCallback,
@@ -234,10 +235,8 @@ export default function App() {
     () => buildMetrics(signals, records, live, sources, local),
     [signals, records, live, sources, local],
   );
-  const attribution = apiSources
-    .filter((s) => s.id !== "jocasta-demo")
-    .map((s) => s.name)
-    .join(", ");
+  // every source on screen gets named and linked, GDELT's terms ask for it
+  const credited = apiSources.filter((s) => s.id !== "jocasta-demo");
 
   const current = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
 
@@ -392,9 +391,27 @@ export default function App() {
       <div className={`notice ${live ? "is-live" : ""}`}>
         <strong>{live ? (local ? "Local data" : "Published data") : "Demonstration"}</strong>
         <span>
-          {live
-            ? `${attribution || "Local API"} · historical, not live`
-            : "Synthetic placeholders only"}
+          {live ? (
+            <>
+              {credited.length === 0
+                ? "Local API"
+                : credited.map((s, i) => (
+                    <Fragment key={s.id}>
+                      {i > 0 && ", "}
+                      {s.url ? (
+                        <a href={s.url} target="_blank" rel="noreferrer">
+                          {s.name}
+                        </a>
+                      ) : (
+                        s.name
+                      )}
+                    </Fragment>
+                  ))}
+              {" · not a live feed"}
+            </>
+          ) : (
+            "Synthetic placeholders only"
+          )}
         </span>
       </div>
 

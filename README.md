@@ -12,7 +12,7 @@ Most dashboards show you a dot on a map and expect you to trust it. I want Jocas
 
 ## Where it stands
 
-Still early. Real data so far comes from one source, the UCDP Georeferenced Event Dataset, for 2024 and 2025. The public site shows it from static data files, and your own machine can run the full local API on top of it.
+Still early. Real data comes from two sources: the UCDP Georeferenced Event Dataset for 2024 and 2025, and the last day of GDELT before each deploy. The public site shows them from static data files, and your own machine can run the full local API on top of them.
 
 What works today:
 
@@ -25,7 +25,7 @@ What works today:
 - a read-only local API over that store, which the dashboard picks up when it's running
 - an importer for UCDP GED that rounds every position to about 11 km
 - a data export that the site build runs, so the public site shows real events, their history and their evidence without a server
-- GDELT registered as the next source, with its terms checked (no GDELT data is loaded yet)
+- an importer for GDELT 2.0 that keeps fighting, assaults, mass violence and protests, and leaves the rest of its feed out
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -40,13 +40,14 @@ Every record goes through three steps:
 Where the data comes from on screen:
 
 - **Local data.** The local API is running on your machine, so the dashboard reads the evidence store directly, including the evidence behind each event. The "As of" box replays the dashboard as it was known at the end of a past day.
-- **Published data.** No API, so the dashboard reads the monthly data files the GitHub Pages build makes. On every deploy it downloads UCDP GED, imports the years set in the workflow and runs `python -m jocasta.export`. These files carry the events, their history and the evidence behind them.
+- **Published data.** No API, so the dashboard reads the monthly data files the GitHub Pages build makes. On every deploy it downloads UCDP GED, imports the years set in the workflow, pulls the last 24 hours of GDELT and runs `python -m jocasta.export`. These files carry the events, their history and the evidence behind them.
 - **Demonstration.** Neither is there, so it shows synthetic sample records.
 
 A few rules the map follows:
 
-- Everything is historical. Nothing is a live feed, and there are no live or operational positions.
-- UCDP positions are rounded to about 11 km.
+- Nothing is a live feed, and there are no live or operational positions. GDELT is at most a day old at deploy time and doesn't update in between.
+- Positions from both sources are rounded to about 11 km.
+- GDELT is coded by machine from news, so its events stay unverified, its claims only "mention" an event, and the same incident often shows up more than once. Actor names are left out, since they can be private people.
 - No country borders are drawn, and place names imply no position on any disputed territory.
 
 ## Layout
@@ -78,6 +79,12 @@ cd api
 uv sync
 uv run pytest
 uv run uvicorn jocasta.app:app --host 127.0.0.1
+```
+
+To pull the last hour of GDELT into your local store (raise `--files` for more, each file is 15 minutes):
+
+```
+uv run python -m jocasta.importers.gdelt --files 4
 ```
 
 With both running, the sidebar card on the dashboard shows the API as online. The API docs are at http://127.0.0.1:8000.

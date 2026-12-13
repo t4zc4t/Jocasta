@@ -148,7 +148,12 @@ export function useApiRange(status: ApiStatus): ApiRange | null {
   return status === "online" ? range : null;
 }
 
-export type ApiSource = { id: string; name: string; attribution: string };
+export type ApiSource = {
+  id: string;
+  name: string;
+  attribution: string;
+  url?: string;
+};
 
 export function useApiSources(status: ApiStatus): ApiSource[] {
   const [sources, setSources] = useState<ApiSource[]>([]);

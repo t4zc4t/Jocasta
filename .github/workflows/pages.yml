@@ -22,6 +22,8 @@ env:
   GED_YEARS: "2024 2025"
   # the last day of GDELT, in 15 minute files
   GDELT_FILES: "96"
+  # files from earlier deploys are cached, so the site keeps this many days
+  GDELT_DAYS: "30"
 
 jobs:
   build:
@@ -37,6 +39,11 @@ jobs:
         with:
           path: api/data/ged.zip
           key: ucdp-ged-${{ env.GED_VERSION }}
+      - uses: actions/cache@v6
+        with:
+          path: api/data/gdelt
+          key: gdelt-${{ github.run_id }}
+          restore-keys: gdelt-
       - name: Build data files
         working-directory: api
         run: |
@@ -46,7 +53,7 @@ jobs:
           export JOCASTA_DB=data/site.db
           years=(); for y in $GED_YEARS; do years+=(--year "$y"); done
           uv run python -m jocasta.importers.ucdp data/GEDEvent_v*.csv "${years[@]}"
-          uv run python -m jocasta.importers.gdelt --files "$GDELT_FILES" || echo "GDELT skipped this deploy"
+          uv run python -m jocasta.importers.gdelt --files "$GDELT_FILES" --keep-days "$GDELT_DAYS" || echo "GDELT skipped this deploy"
           uv run python -m jocasta.export ../web/public/data
           uv run python -m jocasta.atlas ../web/public/data || echo "Atlas skipped this deploy"
           uv run python -m jocasta.movement ../web/public/data || echo "Movement skipped this deploy"

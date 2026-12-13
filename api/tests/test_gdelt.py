@@ -5,6 +5,7 @@ from pathlib import Path
 from jocasta.claim import Relation
 from jocasta.event import Category, Confidence, PlacePrecision
 from jocasta.importers.gdelt import (
+    cached,
     import_rows,
     main,
     open_lines,
@@ -73,3 +74,11 @@ def test_main_reads_local_zip(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("JOCASTA_DB", str(tmp_path / "x.db"))
     assert main([str(packed)]) == 0
     assert "added 2 events, merged 1" in capsys.readouterr().out
+
+
+def test_cached_keeps_recent_files_and_drops_old(tmp_path):
+    for name in ["20261201000000", "20261212000000", "20261212001500"]:
+        (tmp_path / f"{name}.export.CSV.zip").write_bytes(b"")
+    kept = cached(tmp_path, 7, now=NOW)
+    assert [p.name[:14] for p in kept] == ["20261212000000", "20261212001500"]
+    assert not (tmp_path / "20261201000000.export.CSV.zip").exists()

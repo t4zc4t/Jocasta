@@ -208,6 +208,23 @@ def download(names: list[str], cache: Path) -> list[Path]:
     return found
 
 
+def cached(cache: Path, days: int, now: datetime | None = None) -> list[Path]:
+    """Every cached events file from the last `days`, older ones deleted.
+
+    The site build keeps this folder between runs, so the public site holds
+    weeks of GDELT instead of only the last day.
+    """
+    cutoff = (now or datetime.now(UTC)) - timedelta(days=days)
+    kept = []
+    for path in sorted(cache.glob("*.export.CSV.zip")):
+        stamp = datetime.strptime(path.name[:14], "%Y%m%d%H%M%S").replace(tzinfo=UTC)
+        if stamp < cutoff:
+            path.unlink()
+        else:
+            kept.append(path)
+    return kept
+
+
 def import_rows(
     store: Store, rows: Iterable[list[str]], retrieved_at: datetime
 ) -> tuple[int, int, int]:
@@ -245,9 +262,16 @@ def main(argv: list[str] | None = None) -> int:
         help="how many 15 minute files to fetch (default 4)",
     )
     parser.add_argument("--cache", type=Path, default=Path("data/gdelt"))
+    parser.add_argument(
+        "--keep-days",
+        type=int,
+        help="also import every cached file from the last N days, drop older",
+    )
     args = parser.parse_args(argv)
 
     paths = args.files or download(latest_files(args.count), args.cache)
+    if args.keep_days and not args.files:
+        paths = cached(args.cache, args.keep_days)
     path = os.environ.get("JOCASTA_DB", "jocasta.db")
     now = datetime.now(UTC)
     added = merged = skipped = 0

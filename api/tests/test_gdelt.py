@@ -22,7 +22,7 @@ def rows():
 
 
 def test_only_recent_events_on_the_ground_with_a_place_are_kept():
-    assert [r[0] for r in rows()] == ["1001", "1002"]
+    assert [r[0] for r in rows()] == ["1001", "1002", "1006"]
 
 
 def test_row_becomes_an_unverified_mention():
@@ -50,10 +50,19 @@ def test_slot_time_never_runs_ahead_of_retrieval():
     assert claim.published_at == early
 
 
+def test_reports_of_the_same_incident_become_one_event():
+    first, _, _ = to_records(rows()[0], NOW)
+    again, claim, link = to_records(rows()[2], NOW)
+    assert again.event_id == first.event_id
+    assert link.event_id == first.event_id and link.claim_id == claim.id
+
+
 def test_import_twice_adds_nothing_new():
     with Store() as store:
-        assert import_rows(store, rows(), NOW) == (2, 0)
-        assert import_rows(store, rows(), NOW) == (0, 2)
+        assert import_rows(store, rows(), NOW) == (2, 1, 0)
+        assert import_rows(store, rows(), NOW) == (0, 0, 3)
+        event_id = to_records(rows()[0], NOW)[0].event_id
+        assert len(store.links_for(event_id)) == 2
         assert [s.id for s in store.list_sources(in_use=True)] == ["gdelt"]
 
 
@@ -63,4 +72,4 @@ def test_main_reads_local_zip(tmp_path, monkeypatch, capsys):
         archive.write(SAMPLE, "20261212101500.export.CSV")
     monkeypatch.setenv("JOCASTA_DB", str(tmp_path / "x.db"))
     assert main([str(packed)]) == 0
-    assert "added 2 events" in capsys.readouterr().out
+    assert "added 2 events, merged 1" in capsys.readouterr().out

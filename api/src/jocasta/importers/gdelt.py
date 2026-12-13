@@ -12,8 +12,10 @@ Local files can be passed instead, zipped or not:
     uv run python -m jocasta.importers.gdelt data/gdelt/20261213134500.export.CSV.zip
 
 GDELT is coded by machine from news articles, so a row is a lead, not a
-confirmed event. Every event comes in as unverified, its claim only
-"mentions" it, and the same incident often shows up as several rows.
+confirmed event. Every event comes in as unverified and its claims only
+"mention" it. The same incident often shows up as several rows, so rows
+with the same day, place (after rounding) and kind of event become one
+event with a claim for each report.
 
 Actor names are left out on purpose, they can be private people. Positions
 are rounded to one decimal (about 11 km), same as UCDP.
@@ -94,22 +96,25 @@ def to_records(
     # files are stamped with the end of their slot, which can be a few
     # minutes ahead of when we read them
     added = min(added, retrieved_at)
-    event_id = _id("event", gid)
+    lat, lon = _coarse(row[LAT]), _coarse(row[LON])
+    # one event per day, rounded place and kind, however many rows report it
+    key = f"{row[DAY]}:{row[ROOT]}:{lat}:{lon}"
+    event_id = _id("event", key)
     counts = f"{_count(row[SOURCES], 'source')}, {_count(row[ARTICLES], 'article')}"
 
     event = Event(
         event_id=event_id,
-        record_id=_id("record", gid),
+        record_id=_id("record", key),
         title=f"{action} reported in {place}"[:200],
         summary=(
-            f"Machine-coded from news ({counts}), CAMEO {row[CODE]}. "
-            f"Not verified. GDELT {VERSION} event {gid}."
+            f"Machine-coded from news by GDELT {VERSION}, CAMEO root "
+            f"{row[ROOT]}. Not verified, see the reports below."
         )[:2000],
         category=category,
         place=Place(
             name=place[:200],
-            lat=_coarse(row[LAT]),
-            lon=_coarse(row[LON]),
+            lat=lat,
+            lon=lon,
             precision=PLACE_PRECISION.get(row[GEO_TYPE], PlacePrecision.COUNTRY),
         ),
         started_at=day,
@@ -119,8 +124,8 @@ def to_records(
         recorded_by=f"importer:{SOURCE_ID}:{VERSION}",
     )
     text = (
-        f"GDELT coded {action.lower()} in {place} on {day:%Y-%m-%d} "
-        f"from news coverage ({counts})."
+        f"GDELT event {gid} codes {action.lower()} in {place} on "
+        f"{day:%Y-%m-%d}, CAMEO {row[CODE]}, from news coverage ({counts})."
     )
     try:
         claim = Claim(
@@ -205,21 +210,28 @@ def download(names: list[str], cache: Path) -> list[Path]:
 
 def import_rows(
     store: Store, rows: Iterable[list[str]], retrieved_at: datetime
-) -> tuple[int, int]:
-    """Returns (added, skipped). Skipped rows are ones already imported."""
+) -> tuple[int, int, int]:
+    """Returns (added, merged, skipped).
+
+    Merged rows are new reports of an event already in the store, skipped
+    rows were imported before.
+    """
     register_sources(store)
-    added = skipped = 0
+    added = merged = skipped = 0
     with store.batch():
         for row in rows:
             event, claim, link = to_records(row, retrieved_at)
-            if store.latest_event(event.event_id) is not None:
+            if store.get_claim(claim.id) is not None:
                 skipped += 1
                 continue
-            store.add_event(event)
+            if store.latest_event(event.event_id) is None:
+                store.add_event(event)
+                added += 1
+            else:
+                merged += 1
             store.add_claim(claim)
             store.add_link(link)
-            added += 1
-    return added, skipped
+    return added, merged, skipped
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -238,12 +250,15 @@ def main(argv: list[str] | None = None) -> int:
     paths = args.files or download(latest_files(args.count), args.cache)
     path = os.environ.get("JOCASTA_DB", "jocasta.db")
     now = datetime.now(UTC)
-    added = skipped = 0
+    added = merged = skipped = 0
     with Store(path) as store:
         for file in paths:
-            a, s = import_rows(store, read_rows(open_lines(file)), now)
-            added, skipped = added + a, skipped + s
-    print(f"added {added} events, skipped {skipped} already there, db {path}")
+            a, m, s = import_rows(store, read_rows(open_lines(file)), now)
+            added, merged, skipped = added + a, merged + m, skipped + s
+    print(
+        f"added {added} events, merged {merged} more reports into them, "
+        f"skipped {skipped} already there, db {path}"
+    )
     return 0
 
 

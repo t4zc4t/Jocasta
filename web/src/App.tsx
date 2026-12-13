@@ -52,6 +52,7 @@ import { usePublished } from "./lib/published";
 import { useTheme } from "./lib/theme";
 
 const EventPanel = lazy(() => import("./components/EventPanel"));
+const Chokepoints = lazy(() => import("./components/Chokepoints"));
 
 // the replay box can't go past today
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -94,7 +95,7 @@ const VIEWS: {
     label: "Movement",
     icon: Activity,
     title: "Movement watch",
-    lede: "Aviation and maritime trends at aggregate level. Planned, not built yet.",
+    lede: "Ship traffic through the sea chokepoints, counts only.",
   },
   {
     id: "research",
@@ -516,6 +517,12 @@ export default function App() {
             <MetricCard key={m.label} metric={m} />
           ))}
         </section>
+
+        {view === "movement" && (
+          <Suspense fallback={null}>
+            <Chokepoints />
+          </Suspense>
+        )}
 
         <section className="grid">
           <article className="card map-card">

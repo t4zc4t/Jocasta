@@ -69,7 +69,15 @@ export async function loadPublishedDetail(
 }
 
 // same answer the api gives: newest first, inside the dates, capped
-async function pick(from: string, to: string): Promise<Published | null> {
+function fromSource(event: ApiVersion, source: string) {
+  return !source || event.recorded_by.startsWith(`importer:${source}:`);
+}
+
+async function pick(
+  from: string,
+  to: string,
+  source: string,
+): Promise<Published | null> {
   const found = await loadIndex();
   if (!found) return null;
 
@@ -79,6 +87,15 @@ async function pick(from: string, to: string): Promise<Published | null> {
     wanted = all.filter(
       (m) => (!from || m >= from.slice(0, 7)) && (!to || m <= to.slice(0, 7)),
     );
+  } else if (source) {
+    // month counts cover every source, so load until this one fills a page
+    wanted = [];
+    let total = 0;
+    for (const m of all) {
+      if (total >= EVENT_LIMIT) break;
+      wanted.push(m);
+      total += (await loadMonth(m)).filter((e) => fromSource(e, source)).length;
+    }
   } else {
     // no dates picked, so take the newest months until there's a full page
     wanted = [];
@@ -94,7 +111,9 @@ async function pick(from: string, to: string): Promise<Published | null> {
   const events = loaded
     .filter((e) => {
       const day = e.started_at.slice(0, 10);
-      return (!from || day >= from) && (!to || day <= to);
+      return (
+        (!from || day >= from) && (!to || day <= to) && fromSource(e, source)
+      );
     })
     .sort((a, b) => (a.started_at < b.started_at ? 1 : -1))
     .slice(0, EVENT_LIMIT);
@@ -110,13 +129,14 @@ export function usePublished(
   enabled: boolean,
   from = "",
   to = "",
+  source = "",
 ): Published | null {
   const [data, setData] = useState<Published | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
     let stopped = false;
-    pick(from, to)
+    pick(from, to, source)
       .then((result) => {
         if (!stopped) setData(result);
       })
@@ -126,7 +146,7 @@ export function usePublished(
     return () => {
       stopped = true;
     };
-  }, [enabled, from, to]);
+  }, [enabled, from, to, source]);
 
   return enabled ? data : null;
 }

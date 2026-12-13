@@ -92,6 +92,9 @@ def events(
     start: Annotated[date | None, Query(description="Started on or after")] = None,
     end: Annotated[date | None, Query(description="Started on or before")] = None,
     limit: Annotated[int, Query(ge=1, le=5000)] = 500,
+    source: Annotated[
+        str | None, Query(description="Only this importer's events")
+    ] = None,
 ) -> list[Event]:
     """Most recent events first, so a big import doesn't flood the dashboard."""
     if start and end and start > end:
@@ -101,6 +104,7 @@ def events(
         for e in _visible_events(store, as_of)
         if (not start or e.started_at.date() >= start)
         and (not end or e.started_at.date() <= end)
+        and (not source or e.recorded_by.startswith(f"importer:{source}:"))
     ]
     found.sort(key=lambda e: e.started_at, reverse=True)
     return found[:limit]

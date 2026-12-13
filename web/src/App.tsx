@@ -30,6 +30,7 @@ import {
   LAYERS,
   SAMPLE_RECORDS,
   SIGNALS,
+  SOURCE_CANDIDATES,
   buildMetrics,
   needsReview,
   pad,
@@ -194,6 +195,7 @@ export default function App() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [asOf, setAsOf] = useState("");
+  const [onlySource, setOnlySource] = useState("");
 
   const searchRef = useRef<HTMLInputElement | null>(null);
   const notesRef = useRef<HTMLDivElement | null>(null);
@@ -201,7 +203,7 @@ export default function App() {
   const closePanel = useCallback(() => setOpenEvent(null), []);
 
   const api = useApiStatus();
-  const localEvents = useApiEvents(api.status, from, to, asOf);
+  const localEvents = useApiEvents(api.status, from, to, asOf, onlySource);
   const localRange = useApiRange(api.status);
   const localSources = useApiSources(api.status);
   const local = localEvents !== null;
@@ -210,6 +212,7 @@ export default function App() {
     api.status === "none" || api.status === "offline",
     from,
     to,
+    onlySource,
   );
   const apiEvents = localEvents ?? published?.events ?? null;
   const dataRange = localRange ?? published?.range ?? null;
@@ -446,6 +449,23 @@ export default function App() {
                 onChange={(e) => setTo(e.target.value)}
               />
             </label>
+            {credited.length > 1 && (
+              <label>
+                Source
+                <select
+                  value={onlySource}
+                  onChange={(e) => setOnlySource(e.target.value)}
+                >
+                  <option value="">All</option>
+                  {credited.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {SOURCE_CANDIDATES.find((c) => c.sourceId === s.id)?.name ??
+                        s.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {local && (
               <label>
                 As of
@@ -462,7 +482,7 @@ export default function App() {
                 Data covers {dataRange.first} to {dataRange.last}
               </span>
             )}
-            {(from || to || asOf) && (
+            {(from || to || asOf || onlySource) && (
               <button
                 type="button"
                 className="ghost-btn"
@@ -470,10 +490,11 @@ export default function App() {
                   setFrom("");
                   setTo("");
                   setAsOf("");
+                  setOnlySource("");
                 }}
               >
                 <X size={13} />
-                Clear dates
+                Clear filters
               </button>
             )}
           </section>

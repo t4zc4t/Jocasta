@@ -1,3 +1,4 @@
+import os
 from datetime import UTC, datetime, timedelta
 from uuid import uuid7
 
@@ -184,6 +185,25 @@ def test_events_date_filter(setup):
     assert client.get("/events", params={"end": "2026-11-03"}).json() == []
     bad = client.get("/events", params={"start": "2026-11-05", "end": "2026-11-01"})
     assert bad.status_code == 422
+
+
+def test_events_source_filter(setup):
+    client, _ = setup
+    assert client.get("/events", params={"source": "gdelt"}).json() == []
+    with Store(os.environ["JOCASTA_DB"]) as store:
+        store.add_event(
+            Event(
+                title="Synthetic coded event",
+                category=Category.OTHER,
+                place=Place(name="Example region", precision=PlacePrecision.REGION),
+                started_at=T0,
+                recorded_at=T0,
+                recorded_by="importer:gdelt:2.0",
+            )
+        )
+    found = client.get("/events", params={"source": "gdelt"}).json()
+    assert [e["title"] for e in found] == ["Synthetic coded event"]
+    assert len(client.get("/events").json()) == 2
 
 
 def test_event_range(setup):

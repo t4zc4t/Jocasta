@@ -45,9 +45,10 @@ Where the data comes from on screen:
 
 A few rules the map follows:
 
-- Nothing is a live feed, and there are no live or operational positions. GDELT is at most a day old at deploy time and doesn't update in between.
+- Nothing is a live feed, and there are no live or operational positions. The site rebuilds every day (and on every push), so GDELT is at most about a day old.
 - Positions from both sources are rounded to about 11 km.
-- GDELT is coded by machine from news, so its events stay unverified, its claims only "mention" an event, and the same incident often shows up more than once. Actor names are left out, since they can be private people.
+- The Source box narrows the map and feed to one source.
+- GDELT is coded by machine from news, so its events stay unverified, and its claims only "mention" an event. Rows with the same day, rounded place and kind of event are merged into one event, with each news report kept as its own claim. Actor names are left out, since they can be private people.
 - No country borders are drawn, and place names imply no position on any disputed territory.
 
 ## Layout

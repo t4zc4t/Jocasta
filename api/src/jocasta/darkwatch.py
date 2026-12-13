@@ -34,7 +34,7 @@ from pathlib import Path
 FEED = "https://opendata.adsb.fi/api"
 AGENT = "JocastaWatch/0.1 (https://github.com/t4zc4t/Jocasta)"
 
-MIN_ALT = 3000  # feet, below that a vanishing aircraft is usually landing
+MIN_ALT = 10000  # feet, below that a vanishing aircraft is usually landing or training
 MIN_SPEED = 120  # knots
 COVERAGE_NM = 100  # how far around the last position we look for others
 COVERAGE_MIN = 3  # other aircraft that prove receivers still cover it

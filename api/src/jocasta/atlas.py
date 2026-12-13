@@ -1,7 +1,7 @@
-"""Build the strategic atlas: permanent, publicly documented places.
+"""Build the strategic atlas: permanent, publicly documented military places.
 
-Pulls military bases, airports, ports and sea chokepoints from Wikidata
-(CC0) and writes one atlas.json for the map:
+Pulls military bases and sea chokepoints from Wikidata (CC0) and writes one
+atlas.json for the map, civil airports and ports stay out:
 
     uv run python -m jocasta.atlas ../web/public/data
 
@@ -23,25 +23,20 @@ AGENT = "JocastaAtlas/0.1 (https://github.com/t4zc4t/Jocasta)"
 
 # layer on the map -> Wikidata classes that belong on it
 LAYERS = {
-    "sites": {
-        "Q245016": "Military base",
-        "Q695850": "Air base",
-        "Q1324633": "Naval base",
-        "Q6981985": "Naval air base",
-        "Q331367": "Submarine base",
-        "Q21193688": "Missile base",
-        "Q7373622": "Air base",
-        "Q2886620": "Military base",
-        "Q136644356": "Military base",
-    },
     "aviation": {
-        "Q644371": "International airport",
+        "Q695850": "Air base",
+        "Q7373622": "Air base",
+        "Q6981985": "Naval air base",
     },
     "maritime": {
-        "Q44782": "Port",
-        "Q15310171": "Seaport",
-        "Q3398676": "LNG import terminal",
-        "Q111522266": "LNG export terminal",
+        "Q1324633": "Naval base",
+        "Q331367": "Submarine base",
+    },
+    "sites": {
+        "Q245016": "Military base",
+        "Q2886620": "Military base",
+        "Q136644356": "Military base",
+        "Q21193688": "Missile base",
     },
 }
 

@@ -27,7 +27,7 @@ def fake_run(sparql):
 
 
 def test_place_is_rounded_to_about_a_kilometre():
-    place = to_place(BASE, "sites", "Air base")
+    place = to_place(BASE, "aviation", "Air base")
     assert (place["lat"], place["lon"]) == (12.35, 45.68)
     assert place["wikidata"] == "Q1"
 
@@ -42,8 +42,8 @@ def test_other_globes_and_unlabelled_items_are_skipped():
 def test_build_dedupes_and_adds_chokepoints():
     places = build(fake_run)
     assert [(p["layer"], p["kind"]) for p in places] == [
+        ("aviation", "Air base"),
         ("maritime", "Chokepoint"),
-        ("sites", "Air base"),
     ]
 
 

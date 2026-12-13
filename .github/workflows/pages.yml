@@ -50,6 +50,7 @@ jobs:
           uv run python -m jocasta.export ../web/public/data
           uv run python -m jocasta.atlas ../web/public/data || echo "Atlas skipped this deploy"
           uv run python -m jocasta.movement ../web/public/data || echo "Movement skipped this deploy"
+          uv run python -m jocasta.forces ../web/public/data || echo "Forces skipped this deploy"
       - uses: actions/setup-node@v7
         with:
           node-version: 26

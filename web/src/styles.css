@@ -1239,3 +1239,126 @@ a.panel-small {
 .choke-change.is-big {
   color: var(--red-text);
 }
+
+/* forces */
+
+.forces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.forces-card {
+  padding: 18px 20px;
+}
+
+.nuke-list {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nuke-list li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 56px;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.nuke-name {
+  color: var(--text);
+}
+
+.nuke-bar {
+  position: relative;
+  height: 8px;
+  background: var(--line);
+}
+
+.nuke-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--sand);
+}
+
+.nuke-bar .is-deployed {
+  background: var(--red);
+}
+
+.nuke-num {
+  color: var(--text);
+  font-family: "DM Mono", monospace;
+  text-align: right;
+}
+
+.nuke-meta {
+  grid-column: 2 / 4;
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+.forces-search {
+  width: 140px;
+  padding: 6px 9px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.forces-table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.forces-table th {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+  font-family: "DM Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.forces-table td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--soft);
+  font-family: "DM Mono", monospace;
+  font-size: 12px;
+  text-align: right;
+}
+
+.forces-table th:first-child,
+.forces-table td:first-child {
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.nuke-tag {
+  margin-left: 6px;
+  padding: 0 4px;
+  border: 1px solid var(--red);
+  color: var(--red-text);
+  font-family: "DM Mono", monospace;
+  font-size: 9.5px;
+}
+
+@media (max-width: 560px) {
+  .forces {
+    grid-template-columns: 1fr;
+  }
+}

@@ -28,6 +28,7 @@ What works today:
 - an importer for GDELT 2.0 that keeps fighting, assaults, mass violence and protests, and leaves the rest of its feed out
 - a strategic atlas from Wikidata, military only: air bases and military radar stations, naval bases, submarine bases and naval dockyards, army bases, barracks, garrisons and missile bases, plus the main sea chokepoints
 - daily ship traffic through 28 sea chokepoints from IMF PortWatch, on the Movement page
+- a Forces page with nuclear arsenals per country and military spending and personnel for 175 countries
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -52,6 +53,7 @@ A few rules the map follows:
 - The Source box narrows the map and feed to one source.
 - The Air, Sea and Sites layers are the strategic atlas: permanent, publicly documented military places only (air bases, naval air stations and military radar stations on Air; naval bases, submarine bases, naval dockyards and the main chokepoints on Sea; army bases, barracks, garrisons, camps and missile bases on Sites), built from Wikidata (CC0) by `python -m jocasta.atlas` on every deploy. Each layer clusters in its own colour. Places with an end date on Wikidata (closed bases and the like) are dropped, positions are rounded to about 1 km, and police or gendarmerie barracks, outposts, forward operating bases and listening stations are left out. The map opens on events only, the Atlas page switches to the three atlas layers. There is no live or operational tracking of aircraft, ships or forces, and there won't be.
 - The Movement page shows ships per day through each chokepoint, the last 7 days against the past year, from IMF PortWatch (`python -m jocasta.movement`). These are counts from satellite AIS, never single ships, and PortWatch runs about a week behind. Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org).
+- The Forces page is built by `python -m jocasta.forces`. Warhead estimates for early 2026 follow the Federation of American Scientists' Status of World Nuclear Forces and live in `api/src/jocasta/nuclear.toml`, with first test years, delivery systems and treaty status. Spending and personnel come from the World Bank's World Development Indicators (CC BY 4.0, which takes them from IISS and SIPRI), latest year per country; personnel figures are older than spending.
 - GDELT is coded by machine from news, so its events stay unverified, and its claims only "mention" an event. Rows with the same day, rounded place and kind of event are merged into one event, with each news report kept as its own claim. Actor names are left out, since they can be private people.
 - No country borders are drawn, and place names imply no position on any disputed territory.
 

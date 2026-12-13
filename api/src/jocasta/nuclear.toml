@@ -1,0 +1,110 @@
+# Nuclear forces by country, estimates for early 2026.
+#
+# Warhead counts follow the Federation of American Scientists' Status of
+# World Nuclear Forces (fas.org, checked 13 Dec 2026). Everything about
+# these arsenals is an estimate, most countries publish nothing.
+#
+# deployed   warheads on missiles or at bases with operational forces
+# reserve    stored, not deployed
+# stockpile  deployed + reserve, assigned to the military
+# total      stockpile + retired warheads waiting to be dismantled
+# delivery   which legs exist today: land (missiles), sea (submarines), air (bombers)
+
+[[country]]
+iso3 = "RUS"
+name = "Russia"
+deployed = 1796
+reserve = 2604
+stockpile = 4400
+total = 5420
+first_test = 1949
+treaty = "NPT nuclear-weapon state"
+delivery = ["land", "sea", "air"]
+
+[[country]]
+iso3 = "USA"
+name = "United States"
+deployed = 1770
+reserve = 1930
+stockpile = 3700
+total = 5042
+first_test = 1945
+treaty = "NPT nuclear-weapon state"
+delivery = ["land", "sea", "air"]
+
+[[country]]
+iso3 = "CHN"
+name = "China"
+deployed = 34
+reserve = 586
+stockpile = 620
+total = 620
+first_test = 1964
+treaty = "NPT nuclear-weapon state"
+delivery = ["land", "sea", "air"]
+
+[[country]]
+iso3 = "FRA"
+name = "France"
+deployed = 280
+reserve = 10
+stockpile = 290
+total = 370
+first_test = 1960
+treaty = "NPT nuclear-weapon state"
+delivery = ["sea", "air"]
+
+[[country]]
+iso3 = "GBR"
+name = "United Kingdom"
+deployed = 120
+reserve = 105
+stockpile = 225
+total = 225
+first_test = 1952
+treaty = "NPT nuclear-weapon state"
+delivery = ["sea"]
+
+[[country]]
+iso3 = "IND"
+name = "India"
+deployed = 0
+reserve = 178
+stockpile = 190
+total = 190
+first_test = 1974
+treaty = "Outside the NPT"
+delivery = ["land", "sea", "air"]
+
+[[country]]
+iso3 = "PAK"
+name = "Pakistan"
+deployed = 0
+reserve = 170
+stockpile = 170
+total = 170
+first_test = 1998
+treaty = "Outside the NPT"
+delivery = ["land", "air"]
+
+[[country]]
+iso3 = "ISR"
+name = "Israel"
+deployed = 0
+reserve = 90
+stockpile = 90
+total = 90
+# never tested openly or confirmed
+treaty = "Outside the NPT, never confirmed"
+delivery = ["land", "air"]
+
+[[country]]
+iso3 = "PRK"
+name = "North Korea"
+deployed = 0
+reserve = 60
+stockpile = 60
+total = 60
+first_test = 2006
+treaty = "Left the NPT in 2003"
+delivery = ["land"]

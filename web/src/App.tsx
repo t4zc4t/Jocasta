@@ -17,6 +17,7 @@ import {
   Globe,
   Layers,
   MapPin,
+  Shield,
   Activity,
   Moon,
   Search,
@@ -53,6 +54,7 @@ import { useTheme } from "./lib/theme";
 
 const EventPanel = lazy(() => import("./components/EventPanel"));
 const Chokepoints = lazy(() => import("./components/Chokepoints"));
+const Forces = lazy(() => import("./components/Forces"));
 
 // the replay box can't go past today
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -60,7 +62,7 @@ const TODAY = new Date().toISOString().slice(0, 10);
 // maplibre is most of the bundle, so load it in its own chunk
 const WorldMap = lazy(() => import("./components/WorldMap"));
 
-type ViewId = "overview" | "evidence" | "atlas" | "movement" | "research";
+type ViewId = "overview" | "evidence" | "atlas" | "forces" | "movement" | "research";
 
 const VIEWS: {
   id: ViewId;
@@ -89,6 +91,13 @@ const VIEWS: {
     icon: MapPin,
     title: "Strategic atlas",
     lede: "Documented, permanent places only.",
+  },
+  {
+    id: "forces",
+    label: "Forces",
+    icon: Shield,
+    title: "Forces",
+    lede: "Military size, spending and nuclear arsenals by country.",
   },
   {
     id: "movement",
@@ -534,6 +543,12 @@ export default function App() {
             <MetricCard key={m.label} metric={m} />
           ))}
         </section>
+
+        {view === "forces" && (
+          <Suspense fallback={null}>
+            <Forces />
+          </Suspense>
+        )}
 
         {view === "movement" && (
           <Suspense fallback={null}>

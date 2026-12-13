@@ -257,7 +257,7 @@ export function buildMetrics(
     {
       label: "Map records",
       value: pad(records.length),
-      detail: live ? "Events with a location" : "Synthetic points",
+      detail: live ? "Events and places" : "Synthetic points",
       change: `${LAYERS.length} layers`,
       direction: "neutral",
       icon: Globe,

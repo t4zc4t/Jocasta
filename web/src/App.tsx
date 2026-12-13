@@ -47,6 +47,7 @@ import {
   useApiStatus,
   type ApiStatus,
 } from "./lib/api";
+import { useAtlas } from "./lib/atlas";
 import { usePublished } from "./lib/published";
 import { useTheme } from "./lib/theme";
 
@@ -86,7 +87,7 @@ const VIEWS: {
     label: "Atlas",
     icon: MapPin,
     title: "Strategic atlas",
-    lede: "Documented, permanent places only. Planned, not built yet.",
+    lede: "Documented, permanent places only.",
   },
   {
     id: "movement",
@@ -203,6 +204,7 @@ export default function App() {
   const closePanel = useCallback(() => setOpenEvent(null), []);
 
   const api = useApiStatus();
+  const atlas = useAtlas();
   const localEvents = useApiEvents(api.status, from, to, asOf, onlySource);
   const localRange = useApiRange(api.status);
   const localSources = useApiSources(api.status);
@@ -227,8 +229,17 @@ export default function App() {
     [datedEvents],
   );
   const records = useMemo(
-    () => (datedEvents ? toRecords(datedEvents) : SAMPLE_RECORDS),
-    [datedEvents],
+    () => {
+      const events = datedEvents
+        ? toRecords(datedEvents)
+        : SAMPLE_RECORDS.filter((r) => r.kind === "events");
+      // real places replace the sample air, sea and site points once loaded
+      return [
+        ...events,
+        ...(atlas ?? SAMPLE_RECORDS.filter((r) => r.kind !== "events")),
+      ];
+    },
+    [datedEvents, atlas],
   );
   const sources = useMemo(
     () => withConnected(apiSources.map((s) => s.id)),
@@ -559,6 +570,7 @@ export default function App() {
                 ? "Positions rounded to ~11 km."
                 : "Synthetic positions."}{" "}
               No borders drawn, no position on disputed territory.
+              {atlas && " Places from Wikidata, rounded to ~1 km."}
             </p>
           </article>
 

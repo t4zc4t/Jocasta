@@ -26,6 +26,7 @@ What works today:
 - an importer for UCDP GED that rounds every position to about 11 km
 - a data export that the site build runs, so the public site shows real events, their history and their evidence without a server
 - an importer for GDELT 2.0 that keeps fighting, assaults, mass violence and protests, and leaves the rest of its feed out
+- a strategic atlas from Wikidata: military, air and naval bases, international airports, sea ports, LNG terminals and the main sea chokepoints
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
@@ -48,6 +49,7 @@ A few rules the map follows:
 - Nothing is a live feed, and there are no live or operational positions. The site rebuilds every day (and on every push), so GDELT is at most about a day old.
 - Positions from both sources are rounded to about 11 km.
 - The Source box narrows the map and feed to one source.
+- The Air, Sea and Sites layers are the strategic atlas: permanent, publicly documented places only, built from Wikidata (CC0) by `python -m jocasta.atlas` on every deploy. Places with an end date on Wikidata (closed bases and the like) are dropped, positions are rounded to about 1 km, and police barracks, outposts and forward operating bases are left out. There is no live or operational tracking of aircraft, ships or forces, and there won't be.
 - GDELT is coded by machine from news, so its events stay unverified, and its claims only "mention" an event. Rows with the same day, rounded place and kind of event are merged into one event, with each news report kept as its own claim. Actor names are left out, since they can be private people.
 - No country borders are drawn, and place names imply no position on any disputed territory.
 

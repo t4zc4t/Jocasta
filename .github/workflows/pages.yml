@@ -3,6 +3,9 @@ name: Deploy site
 on:
   push:
     branches: [main]
+  # once a day too, so GDELT stays fresh without a push
+  schedule:
+    - cron: "41 2 * * *"
   workflow_dispatch:
 
 permissions:

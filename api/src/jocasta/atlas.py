@@ -7,8 +7,9 @@ atlas.json for the map, civil airports and ports stay out:
 
 Only places with a coordinate on Wikidata and no end date are kept, so
 closed bases drop out. Positions are rounded to two decimals (about 1 km).
-Police and gendarmerie barracks, outposts and forward operating bases are
-left out on purpose: they're either not strategic or not permanent.
+Police and gendarmerie barracks, outposts, forward operating bases and
+listening stations are left out on purpose: they're either not military
+estate, not permanent, or too sensitive to map.
 """
 
 import argparse
@@ -23,19 +24,47 @@ AGENT = "JocastaAtlas/0.1 (https://github.com/t4zc4t/Jocasta)"
 
 # layer on the map -> Wikidata classes that belong on it
 LAYERS = {
+    # air bases and other fixed points of air power
     "aviation": {
         "Q695850": "Air base",
         "Q7373622": "Air base",
+        "Q1428515": "Air base",
+        "Q130008763": "Air base",
+        "Q92547605": "Air base",
+        "Q1593547": "Army airfield",
         "Q6981985": "Naval air base",
+        "Q71754457": "Naval air station",
+        "Q129004351": "Naval air station",
+        "Q6886923": "Naval air station",
+        "Q133288241": "Military radar station",
     },
+    # naval bases and the yards that build and repair navy ships
     "maritime": {
         "Q1324633": "Naval base",
+        "Q141816817": "Naval base",
+        "Q7619063": "Naval base",
+        "Q55624858": "Naval station",
+        "Q11637431": "Military port",
         "Q331367": "Submarine base",
+        "Q452020": "Submarine pen",
+        "Q1745026": "Naval arsenal",
+        "Q4057902": "Naval dockyard",
+        "Q7374547": "Naval dockyard",
     },
+    # army bases and the rest of the fixed military estate
     "sites": {
         "Q245016": "Military base",
+        "Q18691599": "Military installation",
         "Q2886620": "Military base",
         "Q136644356": "Military base",
+        "Q85881832": "Military base",
+        "Q141804315": "Military headquarters",
+        "Q136558797": "Army base",
+        "Q131263": "Barracks",
+        "Q88556": "Garrison",
+        "Q1198413": "Military camp",
+        "Q5034013": "Cantonment",
+        "Q2543279": "Cantonment",
         "Q21193688": "Missile base",
     },
 }

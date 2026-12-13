@@ -123,6 +123,20 @@ const ALL_LAYERS: Record<LayerId, boolean> = {
   sites: true,
 };
 
+// every layer at once buries the map, so each page opens on its own set
+const EVENTS_ONLY: Record<LayerId, boolean> = {
+  events: true,
+  aviation: false,
+  maritime: false,
+  sites: false,
+};
+const ATLAS_ONLY: Record<LayerId, boolean> = {
+  events: false,
+  aviation: true,
+  maritime: true,
+  sites: true,
+};
+
 function MapLoading() {
   return (
     <>
@@ -192,7 +206,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [onlyReview, setOnlyReview] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
-  const [layers, setLayers] = useState(ALL_LAYERS);
+  const [layers, setLayers] = useState(EVENTS_ONLY);
   const [openEvent, setOpenEvent] = useState<string | null>(null);
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -392,7 +406,10 @@ export default function App() {
               key={v.id}
               type="button"
               className={`tab ${view === v.id ? "is-on" : ""}`}
-              onClick={() => setView(v.id)}
+              onClick={() => {
+                setView(v.id);
+                setLayers(v.id === "atlas" ? ATLAS_ONLY : EVENTS_ONLY);
+              }}
               aria-current={view === v.id ? "page" : undefined}
             >
               <Icon size={15} strokeWidth={1.7} />

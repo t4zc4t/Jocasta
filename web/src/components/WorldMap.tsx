@@ -52,7 +52,7 @@ function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
       type: "geojson",
       data: toGeoJson(records.filter((r) => r.kind === layer.id)),
       cluster: true,
-      clusterRadius: 42,
+      clusterRadius: 56,
       clusterMaxZoom: 6,
     });
 
@@ -64,8 +64,8 @@ function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
       paint: {
         "circle-color": CLUSTER_COLOUR[layer.id] ?? layer.color,
         "circle-opacity": 0.92,
-        "circle-radius": ["step", ["get", "point_count"], 12, 25, 16, 250, 21, 2500, 27],
-        "circle-stroke-width": 2,
+        "circle-radius": ["step", ["get", "point_count"], 9, 25, 12, 250, 15, 2500, 19],
+        "circle-stroke-width": 1.5,
         "circle-stroke-color": "#0B0909",
       },
     });
@@ -78,7 +78,7 @@ function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
       layout: {
         "text-field": ["get", "point_count_abbreviated"],
         "text-font": ["Noto Sans Regular"],
-        "text-size": 11,
+        "text-size": 10,
         "text-allow-overlap": true,
       },
       // light text on the red, dark on the paler layer colours
@@ -115,10 +115,10 @@ function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
       source: sourceId(layer.id),
       filter: ["!", ["has", "point_count"]],
       paint: {
-        "circle-radius": 6,
+        "circle-radius": 4.5,
         "circle-color": layer.color,
         "circle-opacity": 0.92,
-        "circle-stroke-width": 2,
+        "circle-stroke-width": 1,
         "circle-stroke-color": "#0B0909",
       },
     });
@@ -246,7 +246,9 @@ export default function WorldMap({ activeLayers, records }: WorldMapProps) {
   useEffect(() => {
     const map = mapRef.current;
 
-    if (!map || !mapReady || !map.isStyleLoaded()) {
+    // isStyleLoaded() is false while sources are still parsing, which
+    // skipped the toggles on first load, getLayer is enough here
+    if (!map || !mapReady) {
       return;
     }
 

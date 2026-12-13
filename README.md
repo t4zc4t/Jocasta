@@ -21,9 +21,11 @@ What works today:
 - a detail panel for each event showing the evidence behind it and every version of the record
 - an evidence core in Python with sources, claims, evidence links and versioned events
 - an append-only SQLite store that refuses edits and deletes, and can replay what was known at any past moment
+- an "As of" date on the local dashboard that replays the map, feed and event details to a past day
 - a read-only local API over that store, which the dashboard picks up when it's running
 - an importer for UCDP GED that rounds every position to about 11 km
-- a data export that the site build runs, so the public site shows real events without a server
+- a data export that the site build runs, so the public site shows real events, their history and their evidence without a server
+- GDELT registered as the next source, with its terms checked (no GDELT data is loaded yet)
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
 

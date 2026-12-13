@@ -15,21 +15,20 @@ Done so far:
 - evidence core in Python: sources, claims, evidence links and versioned events
 - append-only SQLite store that can replay what was known on any past date
 - read-only local API over the store, which the dashboard uses when it's running
+- replay in the local dashboard: an "As of" date for the map, feed and event details
 - a source registry and an importer for UCDP GED
-
-The public site still shows sample records only. Real UCDP data runs locally through the API.
+- real UCDP data for 2024 and 2025 on the public site, built into static files on every deploy, evidence included
+- GDELT registered with its terms checked, ready for an importer
 
 ## Phases
 
 ### 1. Evidence core
 
-The base everything else stands on. Sources with their licences, claims, links between claims and events, and full version history. Mostly done.
-
-Still to do: get real data onto the public site, and a replay view in the dashboard.
+The base everything else stands on. Sources with their licences, claims, links between claims and events, and full version history. Done, including the replay view and real data on the public site.
 
 ### 2. First real data
 
-Start with one historical dataset whose licence clearly allows reuse, most likely UCDP. Then GDELT for recent event discovery. Each source gets its terms checked first and written into its source record. Rate limits get respected and cached so jobs never hammer anyone.
+Start with one historical dataset whose licence clearly allows reuse: UCDP, now in for 2024 and 2025. Then GDELT for recent event discovery, registered and next up. Each source gets its terms checked first and written into its source record. Rate limits get respected and cached so jobs never hammer anyone.
 
 ### 3. Situational picture
 

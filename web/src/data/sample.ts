@@ -191,17 +191,24 @@ export const SOURCE_CANDIDATES: SourceCandidate[] = [
     icon: Radio,
     sourceId: "gdelt",
   },
+  // these build into the site's own data files on every deploy
   {
-    name: "Aviation data",
-    description: "Access and licence review pending",
-    status: "PLANNED",
+    name: "Wikidata",
+    description: "Military bases and chokepoints, CC0",
+    status: "CONNECTED",
     icon: Plane,
   },
   {
-    name: "Maritime data",
-    description: "Access and licence review pending",
-    status: "PLANNED",
+    name: "IMF PortWatch",
+    description: "Ship traffic through chokepoints",
+    status: "CONNECTED",
     icon: Ship,
+  },
+  {
+    name: "World Bank",
+    description: "Military spending and personnel",
+    status: "CONNECTED",
+    icon: Building2,
   },
 ];
 

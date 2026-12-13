@@ -42,8 +42,14 @@ const sourceId = (layer: LayerId) => `jocasta-${layer}`;
 const clusterId = (layer: LayerId) => `clusters-${layer}`;
 const countId = (layer: LayerId) => `cluster-count-${layer}`;
 
-// events keep the brighter red, the map's colour filter dulls the theme one
-const CLUSTER_COLOUR: Partial<Record<LayerId, string>> = { events: "#FF1030" };
+// the map canvas is greyed and darkened by --map-filter, so points are drawn
+// in louder versions of the layer colours to come out close to the theme
+const MAP_COLOUR: Record<LayerId, string> = {
+  events: "#FF1030",
+  aviation: "#FFC13B",
+  maritime: "#2FE6C8",
+  sites: "#8FB0FF",
+};
 
 function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
   // each layer clusters on its own, so a cluster's colour says what's in it
@@ -62,7 +68,7 @@ function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
       source: sourceId(layer.id),
       filter: ["has", "point_count"],
       paint: {
-        "circle-color": CLUSTER_COLOUR[layer.id] ?? layer.color,
+        "circle-color": MAP_COLOUR[layer.id],
         "circle-opacity": 0.92,
         "circle-radius": ["step", ["get", "point_count"], 9, 25, 12, 250, 15, 2500, 19],
         "circle-stroke-width": 1.5,
@@ -116,7 +122,7 @@ function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {
       filter: ["!", ["has", "point_count"]],
       paint: {
         "circle-radius": 4.5,
-        "circle-color": layer.color,
+        "circle-color": MAP_COLOUR[layer.id],
         "circle-opacity": 0.92,
         "circle-stroke-width": 1,
         "circle-stroke-color": "#0B0909",

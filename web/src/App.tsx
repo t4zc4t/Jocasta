@@ -465,7 +465,7 @@ export default function App() {
           </div>
         </section>
 
-        {live && (
+        {live && (view === "overview" || view === "evidence") && (
           <section className="dates" aria-label="Date range">
             <label>
               From
@@ -538,11 +538,13 @@ export default function App() {
           </section>
         )}
 
-        <section className="metrics" aria-label="Counts">
-          {metrics.map((m) => (
-            <MetricCard key={m.label} metric={m} />
-          ))}
-        </section>
+        {view === "overview" && (
+          <section className="metrics" aria-label="Counts">
+            {metrics.map((m) => (
+              <MetricCard key={m.label} metric={m} />
+            ))}
+          </section>
+        )}
 
         {view === "forces" && (
           <Suspense fallback={null}>
@@ -556,12 +558,21 @@ export default function App() {
           </Suspense>
         )}
 
-        <section className="grid">
+        {(view === "overview" || view === "evidence" || view === "atlas") && (
+        <section className={`grid ${view === "atlas" ? "grid-single" : ""}`}>
           <article className="card map-card">
             <div className="card-head">
               <div>
                 <h2>Map</h2>
-                <p>{live ? (local ? "Newest records from the local API" : "Newest published records") : "Sample records"}</p>
+                <p>
+                  {view === "atlas"
+                    ? "Military bases and sea chokepoints"
+                    : live
+                      ? local
+                        ? "Newest records from the local API"
+                        : "Newest published records"
+                      : "Sample records"}
+                </p>
               </div>
               <button
                 type="button"
@@ -579,7 +590,8 @@ export default function App() {
                 <WorldMap activeLayers={layers} records={records} />
               </Suspense>
               <span className="map-count">
-                {pad(records.length)} {live ? (local ? "local records" : "published records") : "sample records"}
+                {pad(records.filter((r) => layers[r.kind]).length)}{" "}
+                {view === "atlas" ? "places" : live ? (local ? "local records" : "published records") : "sample records"}
               </span>
               <div className="legend">
                 {LAYERS.map((layer) => {
@@ -613,6 +625,7 @@ export default function App() {
             </p>
           </article>
 
+          {view !== "atlas" && (
           <article className="card feed-card">
             <div className="card-head">
               <div>
@@ -659,8 +672,11 @@ export default function App() {
               )}
             </div>
           </article>
+          )}
         </section>
+        )}
 
+        {(view === "overview" || view === "research") && (
         <section className="grid grid-even">
           <article className="card">
             <div className="card-head">
@@ -712,6 +728,7 @@ export default function App() {
             </a>
           </article>
         </section>
+        )}
       </main>
 
       {openEvent && (

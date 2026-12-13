@@ -521,6 +521,10 @@ kbd {
   margin-top: 16px;
 }
 
+.grid.grid-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .grid-even {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -1188,12 +1192,19 @@ a.panel-small {
 
 .chokepoints {
   margin-bottom: 16px;
-  padding: 18px 20px;
+  padding-bottom: 14px;
+}
+
+.chokepoints .choke-list,
+.chokepoints .fine-print,
+.chokepoints .panel-note {
+  margin-right: 18px;
+  margin-left: 18px;
 }
 
 .choke-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
   gap: 2px 28px;
   margin: 12px 0 10px;
   padding: 0;
@@ -1244,13 +1255,19 @@ a.panel-small {
 
 .forces {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  align-items: start;
   gap: 16px;
   margin-bottom: 16px;
 }
 
 .forces-card {
-  padding: 18px 20px;
+  padding: 0 18px 14px;
+}
+
+.forces-card .card-head {
+  padding-right: 0;
+  padding-left: 0;
 }
 
 .nuke-list {
@@ -1360,5 +1377,15 @@ a.panel-small {
 @media (max-width: 560px) {
   .forces {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .choke-list li {
+    grid-template-columns: minmax(0, 1fr) 64px 52px 40px;
+  }
+
+  .spark {
+    width: 64px;
   }
 }

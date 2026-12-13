@@ -71,8 +71,11 @@ def health() -> dict[str, str]:
 
 
 @app.get("/sources")
-def sources(store: StoreDep) -> list[Source]:
-    return store.list_sources()
+def sources(
+    store: StoreDep,
+    in_use: Annotated[bool, Query(description="Only sources with claims")] = False,
+) -> list[Source]:
+    return store.list_sources(in_use)
 
 
 def _visible_events(store: Store, as_of: datetime | None) -> list[Event]:

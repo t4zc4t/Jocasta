@@ -213,8 +213,12 @@ class Store:
         rows = self.db.execute(sql + " ORDER BY created_at", params).fetchall()
         return [EvidenceLink.model_validate_json(r[0]) for r in rows]
 
-    def list_sources(self) -> list[Source]:
-        rows = self.db.execute("SELECT body FROM sources ORDER BY id").fetchall()
+    def list_sources(self, in_use: bool = False) -> list[Source]:
+        sql = "SELECT body FROM sources"
+        if in_use:
+            # only sources something was actually taken from
+            sql += " WHERE id IN (SELECT DISTINCT source_id FROM claims)"
+        rows = self.db.execute(sql + " ORDER BY id").fetchall()
         return [Source.model_validate_json(r[0]) for r in rows]
 
     def list_events(self, as_of: datetime | None = None) -> list[Event]:

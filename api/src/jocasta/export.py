@@ -67,7 +67,7 @@ def export(store: Store, out: Path) -> dict[str, object]:
         # the site has to credit these, same as the api's /sources
         "sources": [
             {"id": s.id, "name": s.name, "attribution": s.attribution}
-            for s in store.list_sources()
+            for s in store.list_sources(in_use=True)
             if s.id != "jocasta-demo"
         ],
     }

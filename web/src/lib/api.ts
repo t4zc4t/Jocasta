@@ -158,7 +158,7 @@ export function useApiSources(status: ApiStatus): ApiSource[] {
       return;
     }
     let stopped = false;
-    fetch(`${API_URL}/sources`, { signal: AbortSignal.timeout(5000) })
+    fetch(`${API_URL}/sources?in_use=true`, { signal: AbortSignal.timeout(5000) })
       .then((response) => (response.ok ? response.json() : []))
       .then((body: ApiSource[]) => {
         if (!stopped) {

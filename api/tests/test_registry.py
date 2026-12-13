@@ -1,6 +1,9 @@
+from datetime import UTC, datetime
+
 import pytest
 from pydantic import ValidationError
 
+from jocasta.claim import Claim
 from jocasta.registry import load_sources, register_sources
 from jocasta.source import Access, SourceKind
 from jocasta.store import Store
@@ -13,6 +16,29 @@ def test_ucdp_is_registered_with_its_terms():
     assert ucdp.licence == "CC BY 4.0"
     assert ucdp.can_redistribute
     assert "Uppsala" in ucdp.attribution
+
+
+def test_gdelt_is_registered_with_its_terms():
+    gdelt = {s.id: s for s in load_sources()}["gdelt"]
+    assert gdelt.kind is SourceKind.AGGREGATOR
+    assert gdelt.access is Access.OPEN
+    assert gdelt.can_redistribute
+    assert "gdeltproject.org" in gdelt.attribution
+
+
+def test_in_use_only_lists_sources_with_claims():
+    with Store() as store:
+        register_sources(store)
+        assert store.list_sources(in_use=True) == []
+        store.add_claim(
+            Claim(
+                source_id="ucdp-ged",
+                text="Test claim.",
+                retrieved_at=datetime(2026, 12, 13, tzinfo=UTC),
+            )
+        )
+        assert [s.id for s in store.list_sources(in_use=True)] == ["ucdp-ged"]
+        assert len(store.list_sources()) == len(load_sources())
 
 
 def test_register_only_adds_new_sources():

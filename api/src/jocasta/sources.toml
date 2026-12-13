@@ -29,3 +29,17 @@ allows_redistribution = true
 rate_limit = "Bulk files, Events 2.0 updates every 15 minutes. No key needed; fetch each file once and cache it."
 added_at = 2026-12-13T00:00:00Z
 notes = "Checked 13 Dec 2026 on gdeltproject.org/about.html: free for any academic, commercial or governmental use, redistribution allowed, every use must cite the GDELT Project and link to its website. Machine-coded from news, so it's discovery, not confirmation: duplicates and coding errors are common and every record needs corroboration."
+
+[[source]]
+id = "wikidata"
+name = "Wikidata"
+kind = "dataset"
+url = "https://www.wikidata.org/"
+licence = "CC0 1.0"
+licence_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+attribution = "Wikidata, https://www.wikidata.org/"
+access = "open"
+allows_redistribution = true
+rate_limit = "Query service: 60 second limit per query, keep a descriptive User-Agent and don't run queries in parallel."
+added_at = 2026-12-13T00:00:00Z
+notes = "Checked 13 Dec 2026: structured data on Wikidata is CC0, no attribution required but credited anyway. Used for the strategic atlas (bases, airports, ports, chokepoints), permanent places only, not for events."

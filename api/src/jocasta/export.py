@@ -66,7 +66,12 @@ def export(store: Store, out: Path) -> dict[str, object]:
         "months": {m: len(rows) for m, rows in sorted(months.items())},
         # the site has to credit these, same as the api's /sources
         "sources": [
-            {"id": s.id, "name": s.name, "attribution": s.attribution}
+            {
+                "id": s.id,
+                "name": s.name,
+                "attribution": s.attribution,
+                "url": str(s.url),
+            }
             for s in store.list_sources(in_use=True)
             if s.id != "jocasta-demo"
         ],

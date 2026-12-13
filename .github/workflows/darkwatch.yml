@@ -1,0 +1,40 @@
+name: Dark watch
+
+on:
+  # every 15 minutes, off the hour so it doesn't queue behind everyone else
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: darkwatch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # state and feed live on their own branch so main stays clean
+      - uses: actions/checkout@v7
+        with:
+          ref: watch-data
+          path: watch
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+      - name: Check the feed
+        working-directory: api
+        run: uv run python -m jocasta.darkwatch ../watch
+      - name: Save
+        working-directory: watch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -qm "Update watch data"
+          git push

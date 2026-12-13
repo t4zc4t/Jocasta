@@ -55,6 +55,7 @@ import { useTheme } from "./lib/theme";
 const EventPanel = lazy(() => import("./components/EventPanel"));
 const Chokepoints = lazy(() => import("./components/Chokepoints"));
 const Forces = lazy(() => import("./components/Forces"));
+const DarkWatch = lazy(() => import("./components/DarkWatch"));
 
 // the replay box can't go past today
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -104,7 +105,7 @@ const VIEWS: {
     label: "Movement",
     icon: Activity,
     title: "Movement watch",
-    lede: "Ship traffic through the sea chokepoints, counts only.",
+    lede: "Military aircraft going dark, and ship traffic through the chokepoints.",
   },
   {
     id: "research",
@@ -221,6 +222,7 @@ export default function App() {
   const [to, setTo] = useState("");
   const [asOf, setAsOf] = useState("");
   const [onlySource, setOnlySource] = useState("");
+  const [kind, setKind] = useState("");
 
   const searchRef = useRef<HTMLInputElement | null>(null);
   const notesRef = useRef<HTMLDivElement | null>(null);
@@ -246,7 +248,11 @@ export default function App() {
   const live = apiEvents !== null;
 
   // the api already filtered by date, samples have no dates
-  const datedEvents = apiEvents;
+  const datedEvents = useMemo(
+    () =>
+      apiEvents && kind ? apiEvents.filter((e) => e.category === kind) : apiEvents,
+    [apiEvents, kind],
+  );
 
   const signals = useMemo(
     () => (datedEvents ? datedEvents.map(toSignal) : SIGNALS),
@@ -487,6 +493,14 @@ export default function App() {
                 onChange={(e) => setTo(e.target.value)}
               />
             </label>
+            <label>
+              Type
+              <select value={kind} onChange={(e) => setKind(e.target.value)}>
+                <option value="">All</option>
+                <option value="conflict">Conflict</option>
+                <option value="protest">Protest</option>
+              </select>
+            </label>
             {credited.length > 1 && (
               <label>
                 Source
@@ -520,7 +534,7 @@ export default function App() {
                 Data covers {dataRange.first} to {dataRange.last}
               </span>
             )}
-            {(from || to || asOf || onlySource) && (
+            {(from || to || asOf || onlySource || kind) && (
               <button
                 type="button"
                 className="ghost-btn"
@@ -529,6 +543,7 @@ export default function App() {
                   setTo("");
                   setAsOf("");
                   setOnlySource("");
+                  setKind("");
                 }}
               >
                 <X size={13} />
@@ -554,6 +569,7 @@ export default function App() {
 
         {view === "movement" && (
           <Suspense fallback={null}>
+            <DarkWatch />
             <Chokepoints />
           </Suspense>
         )}

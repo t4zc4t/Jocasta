@@ -12,7 +12,7 @@ Most dashboards show you a dot on a map and expect you to trust it. I want Jocas
 
 ## Where it stands
 
-Still early. Real data comes from two sources: the UCDP Georeferenced Event Dataset for 2024 and 2025, and the last day of GDELT before each deploy. The public site shows them from static data files, and your own machine can run the full local API on top of them.
+Still early. Real data comes from two sources: the UCDP Georeferenced Event Dataset for 2024 and 2025, and the last 30 days of GDELT. The public site shows them from static data files, and your own machine can run the full local API on top of them.
 
 What works today:
 
@@ -28,6 +28,7 @@ What works today:
 - an importer for GDELT 2.0 that keeps fighting, assaults, mass violence and protests, and leaves the rest of its feed out
 - a strategic atlas from Wikidata, military only: air bases and military radar stations, naval bases, submarine bases and naval dockyards, army bases, barracks, garrisons and missile bases, plus the main sea chokepoints
 - daily ship traffic through 28 sea chokepoints from IMF PortWatch, on the Movement page
+- Dark Watch on the Movement page: military aircraft that suddenly stop broadcasting, come back somewhere they couldn't have flown to, or lose their GPS fix
 - a Forces page with nuclear arsenals per country and military spending and personnel for 175 countries
 
 The full plan is in [docs/ROADMAP.md](docs/ROADMAP.md).
@@ -43,16 +44,17 @@ Every record goes through three steps:
 Where the data comes from on screen:
 
 - **Local data.** The local API is running on your machine, so the dashboard reads the evidence store directly, including the evidence behind each event. The "As of" box replays the dashboard as it was known at the end of a past day.
-- **Published data.** No API, so the dashboard reads the monthly data files the GitHub Pages build makes. On every deploy it downloads UCDP GED, imports the years set in the workflow, pulls the last 24 hours of GDELT and runs `python -m jocasta.export`. These files carry the events, their history and the evidence behind them.
+- **Published data.** No API, so the dashboard reads the monthly data files the GitHub Pages build makes. On every deploy it downloads UCDP GED, imports the years set in the workflow, pulls the newest GDELT files into a cache it keeps between runs (`--keep-days 30`) and runs `python -m jocasta.export`. These files carry the events, their history and the evidence behind them.
 - **Demonstration.** Neither is there, so it shows synthetic sample records.
 
 A few rules the map follows:
 
-- Nothing is a live feed, and there are no live or operational positions. The site rebuilds every day (and on every push), so GDELT is at most about a day old.
+- Nothing is a live feed, and there are no live or operational positions. The site rebuilds every day (and on every push), so GDELT is at most about a day old and goes back 30 days.
 - Positions from both sources are rounded to about 11 km.
-- The Source box narrows the map and feed to one source.
+- The Type and Source boxes narrow the map and feed to conflict or protest events, and to one source.
 - The Air, Sea and Sites layers are the strategic atlas: permanent, publicly documented military places only (air bases, naval air stations and military radar stations on Air; naval bases, submarine bases, naval dockyards and the main chokepoints on Sea; army bases, barracks, garrisons, camps and missile bases on Sites), built from Wikidata (CC0) by `python -m jocasta.atlas` on every deploy. Each layer clusters in its own colour. Places with an end date on Wikidata (closed bases and the like) are dropped, positions are rounded to about 1 km, and police or gendarmerie barracks, outposts, forward operating bases and listening stations are left out. The map opens on events only, the Atlas page switches to the three atlas layers. There is no live or operational tracking of aircraft, ships or forces, and there won't be.
 - The Movement page shows ships per day through each chokepoint, the last 7 days against the past year, from IMF PortWatch (`python -m jocasta.movement`). These are counts from satellite AIS, never single ships, and PortWatch runs about a week behind. Sources: UN Global Platform; IMF PortWatch (portwatch.imf.org).
+- Dark Watch runs every 15 minutes from `.github/workflows/darkwatch.yml` (`python -m jocasta.darkwatch`) and keeps its state and feed on the `watch-data` branch, which the Movement page reads directly. It pulls every aircraft tagged military from adsb.fi open data (personal, non-commercial use, credited and linked on the page) and logs three kinds of event: **went dark** (was airborne above 3,000 ft and over 120 kt, then vanished while at least three other aircraft within 100 nm of its last position are still heard, so it isn't just out of range), **back** (a dark aircraft reappears, with how long it was gone and how far it moved, flagged when that would need more than 1,300 km/h) and **GPS lost** (its position integrity drops from good to zero mid-flight, the usual sign of jamming or spoofing). Only aircraft that broadcast can be seen at all, and many military aircraft rarely do. Ships and submarines aren't covered yet. Positions in the feed are rounded to about 11 km and registrations are never published.
 - The Forces page is built by `python -m jocasta.forces`. Warhead estimates for early 2026 follow the Federation of American Scientists' Status of World Nuclear Forces and live in `api/src/jocasta/nuclear.toml`, with first test years, delivery systems and treaty status. Spending and personnel come from the World Bank's World Development Indicators (CC BY 4.0, which takes them from IISS and SIPRI), latest year per country; personnel figures are older than spending.
 - GDELT is coded by machine from news, so its events stay unverified, and its claims only "mention" an event. Rows with the same day, rounded place and kind of event are merged into one event, with each news report kept as its own claim. Actor names are left out, since they can be private people.
 - No country borders are drawn, and place names imply no position on any disputed territory.

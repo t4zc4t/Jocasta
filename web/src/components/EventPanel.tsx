@@ -8,6 +8,7 @@ type Props = {
   onClose: () => void;
   // the public site has no api, so it passes the record it already loaded
   record?: ApiVersion;
+  asOf?: string;
 };
 
 type State =
@@ -31,12 +32,17 @@ function independence(value: boolean | null) {
   return "independence not checked";
 }
 
-export default function EventPanel({ eventId, onClose, record }: Props) {
+export default function EventPanel({
+  eventId,
+  onClose,
+  record,
+  asOf = "",
+}: Props) {
   const [state, setState] = useState<State>({ kind: "loading" });
 
   useEffect(() => {
     let stopped = false;
-    (record ? loadPublishedDetail(record) : loadEventDetail(eventId))
+    (record ? loadPublishedDetail(record) : loadEventDetail(eventId, asOf))
       .then((detail) => {
         if (!stopped) setState({ kind: "ready", detail });
       })
@@ -46,7 +52,7 @@ export default function EventPanel({ eventId, onClose, record }: Props) {
     return () => {
       stopped = true;
     };
-  }, [eventId, record]);
+  }, [eventId, record, asOf]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -86,6 +92,7 @@ export default function EventPanel({ eventId, onClose, record }: Props) {
           <>
             <span className="panel-kicker">
               {latest.category} · {latest.confidence}
+              {asOf && ` · as of ${asOf}`}
             </span>
             <h2>{latest.title}</h2>
             <p className="panel-meta">

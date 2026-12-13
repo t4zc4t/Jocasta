@@ -121,8 +121,10 @@ def event(event_id: UUID, store: StoreDep, as_of: AsOf = None) -> Event:
 
 
 @app.get("/events/{event_id}/history")
-def history(event_id: UUID, store: StoreDep) -> list[Event]:
+def history(event_id: UUID, store: StoreDep, as_of: AsOf = None) -> list[Event]:
     versions = store.event_history(event_id)
+    if as_of:
+        versions = [v for v in versions if v.recorded_at <= as_of]
     if not versions:
         raise HTTPException(status_code=404, detail="event not found")
     return versions

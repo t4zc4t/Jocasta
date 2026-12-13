@@ -630,6 +630,7 @@ export default function App() {
           <EventPanel
             eventId={openEvent}
             onClose={closePanel}
+            asOf={local ? asOf : ""}
             record={
               local
                 ? undefined

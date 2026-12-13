@@ -99,6 +99,15 @@ def test_history(setup):
     assert [v["version"] for v in versions] == [1, 2]
 
 
+def test_history_respects_as_of(setup):
+    client, v1 = setup
+    path = f"/events/{v1.event_id}/history"
+    early = client.get(path, params={"as_of": "2026-11-04T12:00:00Z"}).json()
+    assert [v["version"] for v in early] == [1]
+    # not known yet on that date, same as the event itself
+    assert client.get(path, params={"as_of": "2026-11-01T00:00:00Z"}).status_code == 404
+
+
 def test_evidence_respects_as_of(setup):
     client, v1 = setup
     assert len(client.get(f"/events/{v1.event_id}/evidence").json()) == 1

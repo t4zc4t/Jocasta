@@ -213,11 +213,16 @@ async function getJson<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export async function loadEventDetail(eventId: string): Promise<EventDetail> {
+export async function loadEventDetail(
+  eventId: string,
+  asOf = "",
+): Promise<EventDetail> {
   if (!API_URL) throw new Error("no api");
+  // same end-of-day moment the event list replays to
+  const when = asOf ? `?as_of=${asOf}T23:59:59Z` : "";
   const [history, links] = await Promise.all([
-    getJson<ApiVersion[]>(`/events/${eventId}/history`),
-    getJson<ApiLink[]>(`/events/${eventId}/evidence`),
+    getJson<ApiVersion[]>(`/events/${eventId}/history${when}`),
+    getJson<ApiLink[]>(`/events/${eventId}/evidence${when}`),
   ]);
   const evidence = await Promise.all(
     links.slice(0, MAX_CLAIMS).map(async (link) => ({

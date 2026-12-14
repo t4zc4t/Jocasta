@@ -13,7 +13,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { LAYERS, type LayerId, type SampleRecord } from "../data/sample";
 
 // many borders are disputed (Kashmir and others), so the map shows none
-function hideBorders(map: MapLibreMap) {
+export function hideBorders(map: MapLibreMap) {
   for (const layer of map.getStyle().layers) {
     if ("source-layer" in layer && layer["source-layer"] === "boundary") {
       map.setLayoutProperty(layer.id, "visibility", "none");

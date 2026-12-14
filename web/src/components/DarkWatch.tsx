@@ -1,6 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import type { JamZone } from "./WatchMap";
 
-// written every 15 minutes by python -m jocasta.darkwatch on the watch-data branch
+const WatchMap = lazy(() => import("./WatchMap"));
+
+// written every 30 minutes by python -m jocasta.darkwatch on the watch-data branch
 const FEED =
   "https://raw.githubusercontent.com/t4zc4t/Jocasta/watch-data/darkwatch.json";
 
@@ -10,6 +13,7 @@ type WatchEvent = {
   type: string;
   desc: string;
   callsign: string;
+  country?: string;
   lat: number;
   lon: number;
   alt: number | null;
@@ -24,6 +28,7 @@ type Watch = {
   airborne: number;
   credit: string;
   events: WatchEvent[];
+  jamming?: JamZone[];
 };
 
 const LABEL = { dark: "Went dark", back: "Back", gps: "GPS lost" };
@@ -47,7 +52,7 @@ function detail(e: WatchEvent) {
 export default function DarkWatch() {
   const [data, setData] = useState<Watch | null | "missing">(null);
   const [only, setOnly] = useState<"" | WatchEvent["kind"]>("");
-  // read once per load, the feed only moves every 15 minutes
+  // read once per load, the feed only moves every 30 minutes
   const [now] = useState(() => Date.now() / 1000);
 
   useEffect(() => {
@@ -73,6 +78,33 @@ export default function DarkWatch() {
       gps: recent.filter((e) => e.kind === "gps").length,
     };
   }, [data, now]);
+
+  const shown = useMemo(
+    () =>
+      data && data !== "missing"
+        ? data.events.filter((e) => !only || e.kind === only)
+        : [],
+    [data, only],
+  );
+
+  const mapPoints = useMemo(
+    () =>
+      shown.map((e) => ({
+        kind: e.kind,
+        label: `${LABEL[e.kind]} · ${e.callsign || "No callsign"}`,
+        detail: [e.desc || e.type, e.country, detail(e), ago(e.time, now)]
+          .filter(Boolean)
+          .join(" · "),
+        lat: e.lat,
+        lon: e.lon,
+      })),
+    [shown, now],
+  );
+
+  const zones =
+    data && data !== "missing" && (!only || only === "gps")
+      ? (data.jamming ?? [])
+      : [];
 
   return (
     <section className="card watch" aria-label="Dark watch">
@@ -113,20 +145,26 @@ export default function DarkWatch() {
             <span>
               <strong>{day.gps}</strong> GPS lost, 24h
             </span>
+            <span>
+              <strong>{(data.jamming ?? []).length}</strong> interference zones
+            </span>
             <span className="watch-updated">updated {ago(data.updated, now)}</span>
           </div>
-          {data.events.filter((e) => !only || e.kind === only).length === 0 && (
-            <p className="panel-note">Nothing yet. The watch checks every 15 minutes.</p>
+          <Suspense fallback={null}>
+            <WatchMap events={mapPoints} zones={zones} />
+          </Suspense>
+          {shown.length === 0 && (
+            <p className="panel-note">Nothing yet. The watch checks every 30 minutes.</p>
           )}
           <ul className="watch-list">
-            {data.events
-              .filter((e) => !only || e.kind === only)
+            {shown
               .slice(0, SHOWN)
               .map((e) => (
                 <li key={`${e.kind}-${e.time}-${e.callsign}-${e.lat}`}>
                   <span className={`watch-kind kind-${e.kind}`}>{LABEL[e.kind]}</span>
                   <span className="watch-what">
                     {e.callsign || "No callsign"} · {e.desc || e.type}
+                    {e.country && ` · ${e.country}`}
                   </span>
                   <span className="watch-where">
                     {e.lat.toFixed(1)}, {e.lon.toFixed(1)}

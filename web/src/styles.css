@@ -1375,6 +1375,10 @@ a.panel-small {
 }
 
 @media (max-width: 560px) {
+  .watch .watch-map {
+    height: 300px;
+  }
+
   .forces {
     grid-template-columns: 1fr;
   }
@@ -1403,6 +1407,30 @@ a.panel-small {
 .watch .panel-note {
   margin-right: 18px;
   margin-left: 18px;
+}
+
+.watch .watch-map {
+  height: 380px;
+  margin-bottom: 12px;
+}
+
+.watch-legend {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  gap: 10px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-family: "DM Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.legend-jam {
+  color: var(--sand);
 }
 
 .watch-filter {

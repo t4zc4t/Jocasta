@@ -93,6 +93,19 @@ def test_slim_skips_no_position_and_feed_rounds(tmp_path):
     assert feed["watching"] == 1
     assert "12-3456" not in (tmp_path / "darkwatch.json").read_text()
     assert state["aircraft"]["abc"]["callsign"] == "TEST01"
+    assert feed["jamming"] == []
+
+
+def test_events_carry_the_address_country(monkeypatch):
+    no_sleep(monkeypatch)
+    state = {
+        "aircraft": {"ae1234": {**plane(seen=NOW - 900), "country": "United States"}}
+    }
+    events = step(state, {}, NOW, lookup_with(5))
+    assert events[0]["country"] == "United States"
+    assert (
+        slim({"hex": "43c123", "lat": 1, "lon": 2}, NOW)["country"] == "United Kingdom"
+    )
 
 
 def test_km():

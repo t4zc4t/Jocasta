@@ -1,6 +1,6 @@
 """Dark Watch: spot military aircraft that suddenly stop broadcasting.
 
-Runs every 15 minutes from GitHub Actions and keeps its state in a folder
+Runs every 30 minutes from GitHub Actions and keeps its state in a folder
 (the watch-data branch):
 
     uv run python -m jocasta.darkwatch ../watch
@@ -19,6 +19,10 @@ it with the last run:
   zero mid-flight, which is what GPS jamming or spoofing looks like from
   the outside
 
+Each aircraft also gets the state its ICAO address block belongs to, and
+every run counts aircraft with a poor GPS fix in a few areas to map GPS
+interference zones (see jamming.py).
+
 Positions in the public feed are rounded to one decimal (about 11 km).
 Registrations are never published, callsigns and types are.
 """
@@ -30,6 +34,9 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+
+from jocasta import jamming
+from jocasta.icao import country
 
 FEED = "https://opendata.adsb.fi/api"
 AGENT = "JocastaWatch/0.1 (https://github.com/t4zc4t/Jocasta)"
@@ -72,6 +79,7 @@ def slim(raw: dict, now: float) -> dict | None:
     if raw.get("lat") is None or raw.get("lon") is None:
         return None
     return {
+        "country": country(raw.get("hex") or ""),
         "lat": raw["lat"],
         "lon": raw["lon"],
         "alt": raw.get("alt_baro"),
@@ -92,6 +100,7 @@ def event(kind: str, ac: dict, when: float, **extra) -> dict:
         "type": ac["type"],
         "desc": ac["desc"],
         "callsign": ac["callsign"],
+        "country": ac.get("country", ""),
         "lat": round(ac["lat"], 1),
         "lon": round(ac["lon"], 1),
         "alt": ac["alt"] if isinstance(ac["alt"], (int, float)) else None,
@@ -177,12 +186,19 @@ def run(folder: Path, fetcher=fetch) -> dict:
     new = step(state, current, now, fetcher)
     events = [e for e in feed["events"] if now - e["time"] < KEEP_EVENTS] + new
     events.sort(key=lambda e: e["time"], reverse=True)
+
+    # gps trouble from the last day points the area lookups at likely zones
+    recent = [e for e in events if e["kind"] == "gps" and now - e["time"] < 86400]
+    jamming.prune(state, now)
+    cells = jamming.pick(state, raw, recent)
+    jamming.sample(state, cells, fetcher, now)
     feed = {
         "updated": int(now),
         "watching": len(current),
         "airborne": sum(1 for ac in current.values() if airborne(ac)),
         "credit": "Aircraft data: adsb.fi (https://adsb.fi)",
         "events": events,
+        "jamming": jamming.zones(state),
     }
     state_file.write_text(json.dumps(state, separators=(",", ":")))
     feed_file.write_text(json.dumps(feed, separators=(",", ":")))

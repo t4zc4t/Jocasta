@@ -3,9 +3,11 @@ name: Deploy site
 on:
   push:
     branches: [main]
-  # once a day too, so GDELT stays fresh without a push
+  # twice a day too, so GDELT stays fresh without a push. Two slots
+  # because GitHub sometimes skips a scheduled run
   schedule:
     - cron: "41 2 * * *"
+    - cron: "19 14 * * *"
   workflow_dispatch:
 
 permissions:

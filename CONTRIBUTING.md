@@ -24,7 +24,7 @@ Check every page you changed against this list before showing it. When a page is
 Text
 - Titles, short labels, bare numbers and one-line notes only. No intro paragraphs, explaining subtitles or method notes on screen, those go in the README.
 - No leftover or placeholder text.
-- Never name, list or credit data sources on screen. The only exception is a credit a licence legally requires, and I decide on that.
+- Never name, list, link or credit data sources on screen, on any page of any site. The only exception is a credit a licence legally requires, and I decide on that.
 - No decorative foreign-language text.
 - Never write the same name twice, like a tag next to its own name.
 

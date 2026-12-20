@@ -1,21 +1,43 @@
 # Before you change anything
 
-Read this whole file before you touch the code, then the README. It applies to every change, small fixes too. The part at the bottom is just for this site.
+Read this whole file before you touch the code, then the README. It applies to every change, small fixes too.
+
+Everything down to "This site" is the shared part. It's worded the same in every one of my site repos, so when a shared rule changes, change it in every repo's copy in the same go. The part from "This site" on belongs to this repo only: how changes go live here, the site's own decisions, a map of the code and what has broken before.
 
 ## When something breaks, or there are two ways to do it
 
 Stop and ask me before going on. That covers a failing build, test or workflow, an API or site that refuses requests, data that looks wrong, and any choice between two approaches. Don't work around it quietly and tell me afterwards.
 
+## Keeping this file current
+
+- When I set a new rule, criteria or logic, write it into this file in the same task, in plain words. A rule for this site goes under This site. A rule for every site goes into the shared part of every site repo's file, worded the same.
+- When the code's layout changes (a new folder, data file, workflow, page or shared helper), update the site map in the same commit.
+- When something breaks and you find the cause, add a line under Watch out for, so it doesn't happen twice.
+- If anything you were told elsewhere disagrees with this file, ask me which one is right, then fix the wrong one.
+- Every new project starts with a copy of this shared part and its own This site section.
+
 ## How changes go live
 
 - Build on a preview first (a branch preview or a local run), check every page you touched, and only then show me.
 - It goes live only when I say live.
-- Changes are committed straight to main for now, as small daily commits. PRs come later once the base is solid. I sometimes edit on GitHub, so fetch before you push.
 - Commit messages are a few plain words starting with a capital letter, like "Add rankings page". No prefixes like feat: or fix:, no full stop, no body. A commit that only changes the look is "Minor UI patches".
 - Commits are authored as Foraxsys with the account's noreply address. No co-author lines, tool names, session links or generated-by footers anywhere: commits, PRs, code, comments or the built site.
 - Read the commit message and the diff back before every push.
 - Keep libraries, actions and runtimes on their latest versions and check for known vulnerabilities.
 - Images and charts carry no embedded generator metadata.
+
+## Keeping the code clean
+
+- Read the site map before adding anything. New code goes where its kind already lives, and a new file gets a plain, specific name, never something like utils2 or new.js.
+- Reuse what's there: the shared helpers, pager, tabs, pickers and data loaders. Don't write a second version of something that exists or copy a block to tweak it, extend the original.
+- One source for each piece of data and each rule. Where the same logic has to live in two places, the site map says so, and both change together.
+- After replacing or moving a block, check that every name it used is still defined and that nothing else relied on what was removed.
+- Take out dead code, unused files and debug output in the same change. No commented-out code left behind.
+- Comments are short and plain. Files and functions stay focused on one job.
+- A data job never replaces good data with less. A failed or partial fetch keeps the last good copy.
+- When a script, stylesheet or data file changes shape, change its version or cache key so a browser never mixes old and new copies.
+- Run the tests and a local preview before every push. A test that quietly skips counts as a failing one.
+- Secrets live only in the repo's secrets, never in code or committed files.
 
 ## Page rules
 
@@ -32,7 +54,7 @@ Layout
 - No blank space. Cards side by side are the same height and fill their row, a lone last card takes the full row, the footer stays at the bottom.
 - Cards stay a fixed size. Long lists page in place (‹ 1–8 of N ›), charts don't grow, no "Show all". Use one card with tabs or a switch instead of ragged grids or split pages.
 - Every page is about the same height at desktop width, roughly 1,500 to 1,850px. Fill a thin page with useful side cards or merge it with another, don't leave it short or stretch it long.
-- An empty chart or card drops out with one short line saying what's missing.
+- An empty chart or card drops out with one short line saying what's missing. A filter that leaves little data still fills the page, for example by showing every state together instead of a tab per state.
 - Nothing repeats on a page, matching text in a row wraps the same way, nothing overlaps at any width.
 - Cards show only what matters. Details already on an item's own page aren't repeated on its card.
 - A redesign is a proper rethink, never a patch.
@@ -41,21 +63,21 @@ Data
 - Accurate and consistent everywhere, no duplicates of one item, no stale states like a finished event still showing Live.
 - Everything updates by itself, and every fix has to hold for all items without me checking each one.
 - Show data on our own pages instead of linking out to other sites.
-- Don't show anything that doesn't work right now.
+- Don't show anything that doesn't work right now: no empty feature boxes, no video or live parts when nothing is live.
 
 Controls
-- Pickers and dropdowns are custom and good looking, with search and keyboard support, each item shown once and sensible defaults. Never the browser default.
+- Pickers and dropdowns are custom and good looking, with logos where they help, search and keyboard support, each item shown once and sensible defaults. Never the browser default.
 - No duplicate filters on a page.
 - Charts adapt to how much data there is and react to filters.
 - Rows and cards open their item on click.
-- Live parts move by themselves at a sensible speed.
+- Live parts move by themselves at a sensible speed, with controls where they help.
 - A loading animation only when a page really needs the time. Motion stays smooth.
 
 Look
 - Never generic or template looking.
 - The homepage is attractive and smart, not crowded or repetitive.
 - A polished footer with grouped page links.
-- Icons, logos and artwork are artistic and original. Show me a preview and get my OK before pushing any of them.
+- Icons, logos and artwork are artistic and original, never machine-made looking, and share images are rich, not bland. Show me a preview and get my OK before pushing any of them.
 
 Security
 - Strict security headers, right click and dev-tools shortcuts blocked, a console warning against pasting code.
@@ -63,15 +85,51 @@ Security
 
 ## Suggest these first
 
-Some choices depend on the site. For these, tell me in a line or two what you plan and wait for my OK: theme, a global filter, where data and logos come from, hiding inactive items, live features and refresh speed, video, and extras like share images.
+Some choices depend on the site. For these, tell me in a line or two what you plan and wait for my OK: theme, a global filter, where data and logos come from, hiding inactive items, live features and refresh speed, video, and extras like share images, spoiler-free mode, a season recap, add to calendar or RSS. Smart ideas are welcome too, pitch them at the start and wait for my OK.
 
-## This site
+# This site
 
 Jocasta is a free, open source strategic research workstation, live at t4zc4t.github.io/Jocasta.
+
+## How changes go live here
+
+- Changes are committed straight to main for now, as small daily commits. PRs come later once the base is solid.
+- I sometimes edit on GitHub, so fetch before you push.
+- Every push to main deploys through the Deploy site workflow to GitHub Pages.
+
+## Decisions
 
 - Theme is the Dazai look, Port Mafia dark by default and Detective Agency light.
 - No country border lines on the map, with the note that place names imply no position on disputed territory.
 - Air and Sites layers are military only, nothing civil or commercial.
+- The old no live or operational positions rule is gone: use what is free and safe for the site.
 - UCDP comes from the free CSV download, no token. Demo seed data only goes into an empty database.
 - No on-screen credit for the nuclear data, its source stays in nuclear.toml and the README. Credits that a source's terms require, like GDELT's and adsb.fi's, stay.
+- Forces data: do what's possible now, upgrade later.
 - On hold until I say: the defence deals tracker, SIPRI transfers, older UCDP years and ships.
+
+## Site map
+
+How it fits together: api/ is the evidence core (append-only SQLite store, every change a new version) with a read-only local API. On every deploy the Deploy site workflow imports UCDP and GDELT, builds the atlas, movement and forces files and exports static monthly JSON into web/public/data. The dashboard in web/ reads the local API when it's running, the published files when it isn't, and sample data when neither is there.
+
+Folders
+- web/src/: App.tsx (the dashboard and its tabs), components/ (WorldMap, EventPanel, Forces, Chokepoints, DarkWatch, WatchMap), lib/ (api.ts for the local API, published.ts for the static files, atlas.ts, theme.ts), data/ (sample.ts demo records, fromApi.ts).
+- api/src/jocasta/: store.py (the store and replay), event.py, claim.py, source.py (the models), app.py (the read-only API), export.py (static files), importers/ (UCDP, GDELT), atlas.py (military places from Wikidata), movement.py (chokepoint traffic), forces.py (nuclear.toml plus World Bank numbers), darkwatch.py, jamming.py and icao.py (Dark Watch), sources.toml (every source with its licence and terms), seed.py (demo data).
+- api/tests/: the pytest tests.
+- docs/ROADMAP.md: the long-term phases and the lines it won't cross.
+- boot.cmd: one-click local launch on Windows.
+
+Workflows
+- Deploy site: on every push and twice a day (02:41 and 14:19 UTC), builds the data and the dashboard and publishes to GitHub Pages.
+- Dark watch: every 30 minutes, keeps its state and feed on the watch-data branch as one amended commit, which the Movement page reads directly.
+
+Running it
+- web: npm install, npm run dev (Node 26).
+- api: uv sync, uv run pytest, uv run uvicorn jocasta.app:app --host 127.0.0.1
+- Or boot.cmd on Windows.
+
+## Watch out for
+
+- Never run uv inside the PC's api/ folder from another machine, it tries to rebuild the Windows .venv. Work on a separate copy with JOCASTA_DB pointing at the database.
+- Big imports go into a local copy of the database first, writing SQLite over a network mount is very slow.
+- GitHub drops a lot of scheduled runs, so schedules are kept thin and every run is safe to repeat.

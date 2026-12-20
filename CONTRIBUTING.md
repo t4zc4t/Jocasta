@@ -2,7 +2,7 @@
 
 Read this whole file before you touch the code, then the README. It applies to every change, small fixes too.
 
-Everything down to "This site" is the shared part. It's worded the same in every one of my site repos, so when a shared rule changes, change it in every repo's copy in the same go. The part from "This site" on belongs to this repo only: how changes go live here, the site's own decisions, a map of the code and what has broken before.
+Everything down to "This site" is the shared part. It's worded the same in every one of my site repos, so when a shared rule changes, change it in every repo's copy in the same go. The part from "This site" on belongs to this repo only: how changes go live here, the site's own decisions, a map of the code and what has broken before, and a dated log of my decisions.
 
 ## When something breaks, or there are two ways to do it
 
@@ -13,6 +13,7 @@ Stop and ask me before going on. That covers a failing build, test or workflow, 
 - When I set a new rule, criteria or logic, write it into this file in the same task, in plain words. A rule for this site goes under This site. A rule for every site goes into the shared part of every site repo's file, worded the same.
 - When the code's layout changes (a new folder, data file, workflow, page or shared helper), update the site map in the same commit.
 - When something breaks and you find the cause, add a line under Watch out for, so it doesn't happen twice.
+- Every decision I make gets a dated line in the decisions log at the end of this file, with the reason in a few words. The Decisions list holds only what's true now, so change it too when a decision replaces an old one.
 - If anything you were told elsewhere disagrees with this file, ask me which one is right, then fix the wrong one.
 - Every new project starts with a copy of this shared part and its own This site section.
 
@@ -133,3 +134,12 @@ Running it
 - Never run uv inside the PC's api/ folder from another machine, it tries to rebuild the Windows .venv. Work on a separate copy with JOCASTA_DB pointing at the database.
 - Big imports go into a local copy of the database first, writing SQLite over a network mount is very slow.
 - GitHub drops a lot of scheduled runs, so schedules are kept thin and every run is safe to repeat.
+
+## Decisions log
+
+- 2026-11: Direct commits to main while the base is built, PRs later.
+- 2026-11: No border lines on the map, to stay clear of disputed territory.
+- 2026-11: UCDP comes from the free CSV, no token. Dazai redesign of the frontend.
+- 2026-12-13: Air and Sites layers are military only. No on-screen credit for the nuclear data. The old no live positions rule dropped.
+- 2026-12-13: Dark Watch runs on GitHub Actions.
+- 2026-12-14: Ships skipped for now.

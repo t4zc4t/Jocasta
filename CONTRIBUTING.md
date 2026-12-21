@@ -2,7 +2,7 @@
 
 Read this whole file before you touch the code, then the README. It applies to every change, small fixes too.
 
-Everything down to "This project" is the shared part. It's worded the same in every one of my repos, sites, bots and extensions alike, so when a shared rule changes, change it in every repo's copy in the same go. A check in each repo compares this part with IGC HQ's copy and fails when they differ. The part from "This project" on belongs to this repo only: how changes go live here, its own decisions, a map of the code, what has broken before and a dated log of my decisions.
+Everything down to "This project" is the shared part. It's worded the same in every one of my repos, sites, bots and extensions alike, so when a shared rule changes, change it in every repo's copy in the same go. A check in each repo compares this part with site-starter's copy and fails when they differ. The part from "This project" on belongs to this repo only: how changes go live here, its own decisions, a map of the code, what has broken before and a dated log of my decisions.
 
 ## When something breaks, or there are two ways to do it
 
@@ -10,7 +10,7 @@ Stop and ask me before going on. That covers a failing build, test or workflow, 
 
 ## Keeping this file current
 
-- When I set a new rule, criteria or logic, write it into this file in the same task, in plain words. A rule for this repo goes under This project. A rule for every repo goes into the shared part of every repo's file, worded the same, starting with IGC HQ's copy.
+- When I set a new rule, criteria or logic, write it into this file in the same task, in plain words. A rule for this repo goes under This project. A rule for every repo goes into the shared part of every repo's file, worded the same, starting with site-starter's copy.
 - When the code's layout changes (a new folder, data file, workflow, page or shared helper), update the site map in the same commit.
 - When something breaks and you find the cause, add a line under Watch out for, so it doesn't happen twice.
 - Every decision I make gets a dated line in the decisions log at the end of this file, with the reason in a few words. The Decisions list holds only what's true now, so change it too when a decision replaces an old one.
@@ -154,3 +154,4 @@ Running it
 - 2026-12-21: An outside timer (cron-job.org) starts Dark Watch every 30 minutes, since GitHub's schedule fired only 4 to 6 times a day. Older UCDP years skipped, they aren't important for the site now.
 - 2026-12-21: Moved to branches and pull requests, squash merge only, with a Checks workflow that has to pass first.
 - 2026-12-21: Build the arms deals tracker from SIPRI, ships from the Finland and Norway open feeds, and undersea cables and energy sites next. SIPRI's credit shows on the deals card since its terms require it.
+- 2026-12-21: The shared rules' master copy moved to site-starter, which is public, so no repo names another project.

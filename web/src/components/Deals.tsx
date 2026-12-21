@@ -18,20 +18,28 @@ type Deal = {
   tiv_delivered: number;
 };
 
-type Rank = { name: string; tiv: number; deals: number };
+type Rank = { name: string; tiv: number };
 
-type DealsData = {
-  year: number;
-  credit: string;
-  deals: Deal[];
-  suppliers: Rank[];
-  recipients: Rank[];
-};
+type DealsData = { year: number; credit: string; deals: Deal[] };
 
 type Side = "suppliers" | "recipients";
 
-const ROWS = 8;
+const ROWS = 7;
+// rank rows are shorter, more of them fill the same height
+const RANK_ROWS = 10;
 const ALL = "";
+
+// who sent or got the most, by SIPRI's value of what was delivered
+function rank(deals: Deal[], side: "supplier" | "recipient", skip: string): Rank[] {
+  const totals = new Map<string, number>();
+  for (const d of deals) {
+    if (d[side] === skip) continue;
+    totals.set(d[side], (totals.get(d[side]) ?? 0) + d.tiv_delivered);
+  }
+  return [...totals]
+    .map(([name, tiv]) => ({ name, tiv: Math.round(tiv * 10) / 10 }))
+    .sort((a, b) => b.tiv - a.tiv || a.name.localeCompare(b.name));
+}
 
 export default function Deals() {
   const [data, setData] = useState<DealsData | null | "missing">(null);
@@ -89,15 +97,17 @@ export default function Deals() {
     );
   }
 
-  const ranks = data[side];
+  // with a country picked, the ranking shows its partners
+  const ranks = rank(listed, side === "suppliers" ? "supplier" : "recipient", country);
   const top = ranks[0]?.tiv || 1;
   const shownPage = clampPage(page, ROWS, listed.length);
   const rows = listed.slice(shownPage * ROWS, (shownPage + 1) * ROWS);
-  const shownRank = clampPage(rankPage, ROWS, ranks.length);
+  const shownRank = clampPage(rankPage, RANK_ROWS, ranks.length);
 
   const choose = (name: string) => {
     setCountry(name);
     setPage(0);
+    setRankPage(0);
     setOpenRow(null);
   };
 
@@ -193,7 +203,7 @@ export default function Deals() {
             ))}
           </div>
           <ul className="rank-list">
-            {ranks.slice(shownRank * ROWS, (shownRank + 1) * ROWS).map((r) => (
+            {ranks.slice(shownRank * RANK_ROWS, (shownRank + 1) * RANK_ROWS).map((r) => (
               <li key={r.name}>
                 <button
                   type="button"
@@ -209,7 +219,12 @@ export default function Deals() {
               </li>
             ))}
           </ul>
-          <Pager page={shownRank} size={ROWS} total={ranks.length} onPage={setRankPage} />
+          <Pager
+            page={shownRank}
+            size={RANK_ROWS}
+            total={ranks.length}
+            onPage={setRankPage}
+          />
         </div>
       </div>
 

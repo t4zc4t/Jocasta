@@ -59,7 +59,7 @@ jobs:
           await b.close();
           JS
           mkdir -p shots && npm i --no-save playwright@1.63.0 >/dev/null && node shots.mjs
-          for f in shots/*.jpg; do echo "IMG $f $(base64 -w0 $f)"; done
+          for f in shots/*.jpg; do base64 -w 3000 "$f" | sed "s|^|IMG $(basename $f) |"; done
       - uses: actions/upload-artifact@v7
         with:
           name: shots

@@ -43,13 +43,15 @@ def test_parse_skips_the_notes_and_keeps_no_comments():
     assert found[0]["delivered"] == 0
 
 
-def test_summary_ranks_by_what_was_delivered():
+def test_summary_puts_the_biggest_deliveries_first():
     data = deals.summarise(2025, deals.parse(register()))
     assert data["year"] == 2025
     assert data["credit"] == deals.CREDIT
-    assert data["deals"][0]["weapon"] == "Hamilton"
-    assert data["suppliers"][0] == {"name": "United States", "tiv": 54.8, "deals": 2}
-    assert [r["name"] for r in data["recipients"]] == ["Viet Nam", "Albania"]
+    assert [d["weapon"] for d in data["deals"]] == [
+        "Hamilton",
+        "FGM-148 Javelin",
+        "Ground Master-400",
+    ]
 
 
 def test_unpublished_year_falls_back_and_cache_is_used(tmp_path):

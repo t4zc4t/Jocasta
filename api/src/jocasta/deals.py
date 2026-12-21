@@ -19,7 +19,6 @@ import json
 import sys
 import urllib.request
 from base64 import b64decode
-from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
@@ -29,7 +28,6 @@ CREDIT = (
     " (SIPRI), sipri.org"
 )
 HEADER = "Recipient,Supplier,"
-TOP = 40
 
 
 def fetch(year: int) -> str:
@@ -104,20 +102,6 @@ def parse(text: str) -> list[dict[str, object]]:
     return deals
 
 
-def ranking(deals: list[dict[str, object]], side: str) -> list[dict[str, object]]:
-    totals: dict[str, float] = defaultdict(float)
-    counts: dict[str, int] = defaultdict(int)
-    for deal in deals:
-        name = str(deal[side])
-        totals[name] += float(deal["tiv_delivered"])  # type: ignore[arg-type]
-        counts[name] += 1
-    ranked = sorted(totals, key=lambda n: (-totals[n], -counts[n], n))
-    return [
-        {"name": n, "tiv": round(totals[n], 1), "deals": counts[n]}
-        for n in ranked[:TOP]
-    ]
-
-
 def summarise(year: int, deals: list[dict[str, object]]) -> dict[str, object]:
     # biggest deliveries first, then the biggest new orders
     deals = sorted(
@@ -132,8 +116,6 @@ def summarise(year: int, deals: list[dict[str, object]]) -> dict[str, object]:
         "year": year,
         "credit": CREDIT,
         "deals": deals,
-        "suppliers": ranking(deals, "supplier"),
-        "recipients": ranking(deals, "recipient"),
     }
 
 

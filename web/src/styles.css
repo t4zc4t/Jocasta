@@ -1255,14 +1255,28 @@ a.panel-small {
 
 .forces {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
-  align-items: start;
+  /* two columns, a third one stood empty on wide screens */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
   gap: 16px;
   margin-bottom: 16px;
 }
 
 .forces-card {
+  display: flex;
+  flex-direction: column;
   padding: 0 18px 14px;
+}
+
+@media (max-width: 900px) {
+  .forces {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* side by side cards end level, so the pager sits at the bottom */
+.forces-card > .pager {
+  margin-top: auto;
 }
 
 .forces-card .card-head {

@@ -27,7 +27,8 @@ type Country = {
 
 type ForcesData = { countries: Country[]; nuclear_year: number };
 
-const ROWS = 8;
+// enough rows to end level with the nuclear card beside it
+const ROWS = 14;
 
 function money(value?: number) {
   if (value === undefined) return "–";

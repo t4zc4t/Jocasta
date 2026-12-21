@@ -49,7 +49,7 @@ const MAP_COLOUR: Record<LayerId, string> = {
   aviation: "#FFC13B",
   maritime: "#2FE6C8",
   sites: "#8FB0FF",
-  energy: "#D98CFF",
+  energy: "#22FF00",
 };
 
 function addDemoMapLayers(map: MapLibreMap, records: SampleRecord[]) {

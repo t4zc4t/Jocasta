@@ -151,7 +151,7 @@ export const LAYERS: MapLayer[] = [
     id: "energy",
     label: "Energy",
     icon: Zap,
-    color: "#A98BB8",
+    color: "#8FBF3F",
     mapLayerId: "demo-energy",
   },
 ];

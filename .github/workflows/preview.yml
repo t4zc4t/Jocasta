@@ -42,6 +42,7 @@ jobs:
           console.log("height", await p.evaluate(() => document.documentElement.scrollHeight));
           console.log("count", await p.locator(".map-count").innerText());
           await p.screenshot({ path: "shots/atlas-all.jpg", quality: 50 });
+          await p.screenshot({ path: "shots/atlas-europe.jpg", quality: 60, clip: { x: 560, y: 470, width: 480, height: 300 } });
           for (const name of ["Air", "Sea", "Sites"]) await p.locator(".legend-item", { hasText: name }).click();
           await p.waitForTimeout(3000);
           console.log("energy count", await p.locator(".map-count").innerText());

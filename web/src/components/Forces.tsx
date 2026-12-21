@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import Deals from "./Deals";
+import Pager, { clampPage } from "./Pager";
 
 // built by python -m jocasta.forces
 type Arsenal = {
@@ -25,7 +27,7 @@ type Country = {
 
 type ForcesData = { countries: Country[]; nuclear_year: number };
 
-const SHOWN = 30;
+const ROWS = 10;
 
 function money(value?: number) {
   if (value === undefined) return "–";
@@ -41,6 +43,7 @@ function people(value?: number) {
 export default function Forces() {
   const [data, setData] = useState<ForcesData | null | "missing">(null);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     let stopped = false;
@@ -73,13 +76,14 @@ export default function Forces() {
     const found = term
       ? data.countries.filter((c) => c.name.toLowerCase().includes(term))
       : data.countries.filter((c) => c.spending !== undefined);
-    return found.slice(0, SHOWN);
+    return found;
   }, [data, search]);
 
   if (data === null) return <p className="panel-note">Loading…</p>;
   if (data === "missing") return <p className="panel-note">No forces data in this build.</p>;
 
   const top = nuclear[0]?.nuclear?.total ?? 1;
+  const shownPage = clampPage(page, ROWS, listed.length);
 
   return (
     <div className="forces">
@@ -126,7 +130,10 @@ export default function Forces() {
             type="search"
             placeholder="Country"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(0);
+            }}
           />
         </div>
         <table className="forces-table">
@@ -139,7 +146,7 @@ export default function Forces() {
             </tr>
           </thead>
           <tbody>
-            {listed.map((c) => (
+            {listed.slice(shownPage * ROWS, (shownPage + 1) * ROWS).map((c) => (
               <tr key={c.iso3}>
                 <td>
                   {c.name}
@@ -156,7 +163,10 @@ export default function Forces() {
             ))}
           </tbody>
         </table>
+        <Pager page={shownPage} size={ROWS} total={listed.length} onPage={setPage} />
       </section>
+
+      <Deals />
     </div>
   );
 }

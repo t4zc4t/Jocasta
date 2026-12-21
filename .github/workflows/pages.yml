@@ -46,6 +46,13 @@ jobs:
           path: api/data/gdelt
           key: gdelt-${{ github.run_id }}
           restore-keys: gdelt-
+      # SIPRI changes once a year, so its register only gets fetched when a
+      # new year might be out
+      - uses: actions/cache@v6
+        with:
+          path: api/data/sipri
+          key: sipri-${{ github.run_id }}
+          restore-keys: sipri-
       - name: Build data files
         working-directory: api
         run: |
@@ -60,6 +67,7 @@ jobs:
           uv run python -m jocasta.atlas ../web/public/data || echo "Atlas skipped this deploy"
           uv run python -m jocasta.movement ../web/public/data || echo "Movement skipped this deploy"
           uv run python -m jocasta.forces ../web/public/data || echo "Forces skipped this deploy"
+          uv run python -m jocasta.deals ../web/public/data --cache data/sipri || echo "Deals skipped this deploy"
       - uses: actions/setup-node@v7
         with:
           node-version: 26

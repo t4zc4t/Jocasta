@@ -71,3 +71,18 @@ allows_redistribution = true
 rate_limit = "Public API, no key. One call per indicator per deploy."
 added_at = 2026-12-13T00:00:00Z
 notes = "Used for the Forces page: armed forces personnel, military spending in USD, as a share of GDP and of government spending. The World Bank takes these from IISS and SIPRI."
+
+[[source]]
+id = "sipri-arms-transfers"
+name = "SIPRI Arms Transfers Database"
+kind = "research"
+url = "https://www.sipri.org/databases/armstransfers"
+licence = "SIPRI terms (fair use: non-commercial, under 10% of a dataset, SIPRI named)"
+licence_url = "https://www.sipri.org/databases/terms"
+attribution = "Information from the Stockholm International Peace Research Institute (SIPRI), sipri.org"
+access = "open"
+allows_redistribution = false
+rate_limit = "Updated once a year in March. The transfer register is fetched once per year and cached."
+added_at = 2026-12-21T00:00:00Z
+notes = "Checked 21 Dec 2026 on sipri.org/databases/terms: free non-commercial use within fair use, which needs both a non-commercial purpose and less than 10% of a dataset, with SIPRI named; more needs permission. Jocasta keeps only the latest year's register (about 2,200 of the whole database's deals) and leaves SIPRI's comments out. Used for the arms deals card on the Forces page."
+

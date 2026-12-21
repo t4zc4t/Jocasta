@@ -67,3 +67,10 @@ added_at = 2026-11-11T00:00:00Z
 def test_bad_entry_fails_loudly():
     with pytest.raises(ValidationError):
         load_sources('[[source]]\nid = "Bad Id"\n')
+
+
+def test_sipri_is_registered_with_its_terms():
+    sipri = {s.id: s for s in load_sources()}["sipri-arms-transfers"]
+    assert sipri.kind is SourceKind.RESEARCH
+    assert not sipri.can_redistribute
+    assert "SIPRI" in sipri.attribution

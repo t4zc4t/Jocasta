@@ -107,7 +107,8 @@ Jocasta is a free, open source strategic research workstation, live at t4zc4t.gi
 - UCDP comes from the free CSV download, no token. Demo seed data only goes into an empty database.
 - No on-screen credit for the nuclear data, its source stays in nuclear.toml and the README. Credits that a source's terms require, like GDELT's and adsb.fi's, stay.
 - Forces data: do what's possible now, upgrade later.
-- On hold until I say: the defence deals tracker, SIPRI transfers, older UCDP years and ships.
+- On hold until I say: the defence deals tracker, SIPRI transfers and ships.
+- Only UCDP 2024 and 2025 are loaded, older years are skipped.
 
 ## Site map
 
@@ -122,7 +123,7 @@ Folders
 
 Workflows
 - Deploy site: on every push and twice a day (02:41 and 14:19 UTC), builds the data and the dashboard and publishes to GitHub Pages.
-- Dark watch: every 30 minutes, keeps its state and feed on the watch-data branch as one amended commit, which the Movement page reads directly.
+- Dark watch: every 30 minutes, started by an outside timer on cron-job.org (22 and 52 past the hour, using a GitHub key that only has Actions access to this repo), with GitHub's own schedule kept as a backup. It keeps its state and feed on the watch-data branch as one amended commit, which the Movement page reads directly.
 
 Running it
 - web: npm install, npm run dev (Node 26).
@@ -133,7 +134,8 @@ Running it
 
 - Never run uv inside the PC's api/ folder from another machine, it tries to rebuild the Windows .venv. Work on a separate copy with JOCASTA_DB pointing at the database.
 - Big imports go into a local copy of the database first, writing SQLite over a network mount is very slow.
-- GitHub drops a lot of scheduled runs, so schedules are kept thin and every run is safe to repeat.
+- GitHub drops a lot of scheduled runs, so schedules are kept thin and every run is safe to repeat. Dark Watch ran only 4 to 6 times a day on GitHub's schedule alone, which is why the outside timer starts it.
+- A GPS zone needs at least 2 aircraft with a poor fix. One odd receiver painted false zones before.
 
 ## Decisions log
 
@@ -143,3 +145,4 @@ Running it
 - 2026-12-13: Air and Sites layers are military only. No on-screen credit for the nuclear data. The old no live positions rule dropped.
 - 2026-12-13: Dark Watch runs on GitHub Actions.
 - 2026-12-14: Ships skipped for now.
+- 2026-12-21: An outside timer (cron-job.org) starts Dark Watch every 30 minutes, since GitHub's schedule fired only 4 to 6 times a day. Older UCDP years skipped, they aren't important for the site now.

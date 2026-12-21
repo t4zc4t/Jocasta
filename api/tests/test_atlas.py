@@ -51,3 +51,30 @@ def test_main_writes_atlas(tmp_path, monkeypatch):
     monkeypatch.setattr("jocasta.atlas.query", fake_run)
     assert main([str(tmp_path)]) == 0
     assert len(json.loads((tmp_path / "atlas.json").read_text())) == 2
+
+
+def test_energy_sites_skip_ones_that_are_not_running():
+    seen = {}
+
+    def run(sparql):
+        if "Q134447" in sparql:
+            seen["energy"] = sparql
+            return [
+                {
+                    **BASE,
+                    "item": "http://www.wikidata.org/entity/Q3",
+                    "itemLabel": "Example Nuclear Plant",
+                    "type": "http://www.wikidata.org/entity/Q134447",
+                }
+            ]
+        if "Q695850" in sparql:
+            seen["aviation"] = sparql
+        return []
+
+    places = build(run)
+    assert [(p["layer"], p["kind"]) for p in places] == [
+        ("energy", "Nuclear power plant")
+    ]
+    # decommissioned sites drop out of energy only, bases keep their query
+    assert "wd:Q11639308" in seen["energy"]
+    assert "P5817" not in seen["aviation"]

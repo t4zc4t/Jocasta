@@ -42,7 +42,7 @@ access = "open"
 allows_redistribution = true
 rate_limit = "Query service: 60 second limit per query, keep a descriptive User-Agent and don't run queries in parallel."
 added_at = 2026-12-13T00:00:00Z
-notes = "Checked 13 Dec 2026: structured data on Wikidata is CC0, no attribution required but credited anyway. Used for the strategic atlas (military bases and sea chokepoints), permanent places only, not for events."
+notes = "Checked 13 Dec 2026: structured data on Wikidata is CC0, no attribution required but credited anyway. Used for the strategic atlas (military bases, sea chokepoints and running energy sites), permanent places only, not for events."
 
 [[source]]
 id = "imf-portwatch"

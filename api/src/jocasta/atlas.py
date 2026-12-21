@@ -1,7 +1,7 @@
-"""Build the strategic atlas: permanent, publicly documented military places.
+"""Build the strategic atlas: permanent, publicly documented places.
 
-Pulls military bases and sea chokepoints from Wikidata (CC0) and writes one
-atlas.json for the map, civil airports and ports stay out:
+Pulls military bases, sea chokepoints and energy sites from Wikidata (CC0)
+and writes one atlas.json for the map, civil airports and ports stay out:
 
     uv run python -m jocasta.atlas ../web/public/data
 
@@ -9,7 +9,9 @@ Only places with a coordinate on Wikidata and no end date are kept, so
 closed bases drop out. Positions are rounded to two decimals (about 1 km).
 Police and gendarmerie barracks, outposts, forward operating bases and
 listening stations are left out on purpose: they're either not military
-estate, not permanent, or too sensitive to map.
+estate, not permanent, or too sensitive to map. Energy sites also drop out
+when Wikidata says they aren't running (closed, planned, cancelled or still
+being built).
 """
 
 import argparse
@@ -67,6 +69,42 @@ LAYERS = {
         "Q2543279": "Cantonment",
         "Q21193688": "Missile base",
     },
+    # power and fuel sites that are running now
+    "energy": {
+        "Q134447": "Nuclear power plant",
+        "Q97377955": "Nuclear power plant",
+        "Q4072211": "Nuclear power plant",
+        "Q15709854": "LNG terminal",
+        "Q3398676": "LNG terminal",
+        "Q111522266": "LNG terminal",
+        "Q30970384": "LNG terminal",
+        "Q12353044": "Oil refinery",
+        "Q1357601": "Offshore wind farm",
+        "Q50688182": "Offshore wind farm",
+    },
+}
+
+# states of use that mean a site isn't running
+NOT_RUNNING = [
+    "Q11639308",  # decommissioned
+    "Q1938123",  # being decommissioned
+    "Q811683",  # proposed
+    "Q170584",  # project
+    "Q87772960",  # postponed
+    "Q30108381",  # cancelled
+    "Q12377751",  # under construction
+    "Q56651571",  # out of service
+    "Q104664889",  # permanently closed
+    "Q56556915",  # demolished or destroyed
+]
+
+# extra filters for layers that need them
+_STOPPED = " ".join(f"wd:{q}" for q in NOT_RUNNING)
+LAYER_FILTERS = {
+    "energy": (
+        "FILTER NOT EXISTS { ?item wdt:P5817 ?state. "
+        f"VALUES ?state {{ {_STOPPED} }} }}"
+    ),
 }
 
 # sea lanes that a lot of the world's trade squeezes through
@@ -94,6 +132,7 @@ SELECT ?item ?itemLabel ?type ?countryLabel ?coord WHERE {{
   ?item wdt:P31 ?type; wdt:P625 ?coord.
   FILTER NOT EXISTS {{ ?item wdt:P576 ?closed }}
   FILTER NOT EXISTS {{ ?item wdt:P582 ?ended }}
+  {extra}
   OPTIONAL {{ ?item wdt:P17 ?country }}
   SERVICE wikibase:label {{ bd:serviceParam wikibase:language "en". }}
 }}
@@ -156,7 +195,8 @@ def build(run=None) -> list[dict[str, object]]:
     places: dict[str, dict[str, object]] = {}
     for layer, types in LAYERS.items():
         values = " ".join(f"wd:{t}" for t in types)
-        for row in run(PLACES.format(types=values)):
+        extra = LAYER_FILTERS.get(layer, "")
+        for row in run(PLACES.format(types=values, extra=extra)):
             place = to_place(row, layer, types[_qid(row["type"])])
             # an item with two matching types only goes on the map once
             if place and place["wikidata"] not in places:

@@ -131,6 +131,7 @@ const ALL_LAYERS: Record<LayerId, boolean> = {
   aviation: true,
   maritime: true,
   sites: true,
+  energy: true,
 };
 
 // every layer at once buries the map, so each page opens on its own set
@@ -139,12 +140,14 @@ const EVENTS_ONLY: Record<LayerId, boolean> = {
   aviation: false,
   maritime: false,
   sites: false,
+  energy: false,
 };
 const ATLAS_ONLY: Record<LayerId, boolean> = {
   events: false,
   aviation: true,
   maritime: true,
   sites: true,
+  energy: true,
 };
 
 function MapLoading() {
@@ -582,7 +585,7 @@ export default function App() {
                 <h2>Map</h2>
                 <p>
                   {view === "atlas"
-                    ? "Military bases and sea chokepoints"
+                    ? "Military bases, sea chokepoints and energy sites"
                     : live
                       ? local
                         ? "Newest records from the local API"

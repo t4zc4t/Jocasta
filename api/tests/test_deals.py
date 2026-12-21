@@ -1,3 +1,4 @@
+import io
 import json
 from datetime import date
 
@@ -91,3 +92,25 @@ def test_main_writes_deals(tmp_path, monkeypatch):
     data = json.loads((tmp_path / "out" / "deals.json").read_text())
     assert data["year"] == 2025
     assert len(data["deals"]) == 3
+
+
+def test_fetch_reads_the_windows_encoding(monkeypatch):
+    from base64 import b64encode
+
+    text = register(
+        ["Chile,Spain,2024,,1,,C-295,transport aircraft ±,1,,2025,New,x,5,5,5"]
+    )
+    payload = json.dumps({"bytes": b64encode(text.encode("cp1252")).decode()})
+
+    class Reply(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(
+        deals.urllib.request, "urlopen", lambda *a, **k: Reply(payload.encode())
+    )
+    found = deals.parse(deals.fetch(2025))
+    assert found[0]["kind"] == "transport aircraft ±"

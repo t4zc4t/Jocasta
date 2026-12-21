@@ -61,7 +61,8 @@ def fetch(year: int) -> str:
         method="POST",
     )
     with urllib.request.urlopen(request, timeout=120) as response:
-        return b64decode(json.load(response)["bytes"]).decode("utf-8")
+        # the register comes in the Windows Western encoding, not UTF-8
+        return b64decode(json.load(response)["bytes"]).decode("cp1252", "replace")
 
 
 def number(text: str) -> float | None:

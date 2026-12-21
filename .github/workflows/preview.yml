@@ -29,7 +29,8 @@ jobs:
         working-directory: web
         run: |
           npx --yes playwright@1.63.0 install --with-deps chromium >/dev/null
-          (npx vite preview --port 4173 &) ; sleep 5
+          npx vite preview --port 4173 > vite.log 2>&1 &
+          sleep 5
           cat > shots.mjs <<'JS'
           import { chromium } from "playwright";
           const b = await chromium.launch();

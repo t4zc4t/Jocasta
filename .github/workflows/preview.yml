@@ -1,0 +1,52 @@
+name: Preview
+
+on:
+  push:
+    branches: [energy-sites-layer]
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+      - name: Data
+        working-directory: api
+        run: |
+          uv run python -m jocasta.atlas ../web/public/data
+          python3 -c "import json,collections;d=json.load(open('../web/public/data/atlas.json'));print(collections.Counter((p['layer'],p['kind']) for p in d if p['layer']=='energy'));print(collections.Counter(p['layer'] for p in d))"
+          python3 -c "import json;d=[p for p in json.load(open('../web/public/data/atlas.json')) if p['layer']=='energy'];import random;random.seed(1);[print(p['kind'],'|',p['name'],'|',p['country']) for p in random.sample(d,15)]"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Build
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Shots
+        working-directory: web
+        run: |
+          npx --yes playwright@1.63.0 install --with-deps chromium >/dev/null
+          (npx vite preview --port 4173 &) ; sleep 5
+          cat > shots.mjs <<'JS'
+          import { chromium } from "playwright";
+          const b = await chromium.launch();
+          const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+          await p.goto("http://localhost:4173/");
+          await p.getByRole("button", { name: "Atlas" }).first().click();
+          await p.waitForSelector(".legend-item", { timeout: 20000 });
+          await p.waitForTimeout(8000);
+          console.log("height", await p.evaluate(() => document.documentElement.scrollHeight));
+          console.log("count", await p.locator(".map-count").innerText());
+          await p.screenshot({ path: "shots/atlas-all.jpg", quality: 50 });
+          for (const name of ["Air", "Sea", "Sites"]) await p.locator(".legend-item", { hasText: name }).click();
+          await p.waitForTimeout(3000);
+          console.log("energy count", await p.locator(".map-count").innerText());
+          await p.screenshot({ path: "shots/atlas-energy.jpg", quality: 50 });
+          await b.close();
+          JS
+          mkdir -p shots && npm i --no-save playwright@1.63.0 >/dev/null && node shots.mjs
+          ls -la shots
+          for f in shots/*.jpg; do base64 -w 2000 "$f" | sed "s|^|IMG $(basename "$f") |"; done

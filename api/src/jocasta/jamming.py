@@ -9,8 +9,9 @@ The military feed alone is a bad sample for this, many military
 transponders send NACp 0 all the time. So each run looks at a handful of
 areas around 250 nm wide and counts every aircraft there, civil ones too.
 Areas get picked where the military feed hints at trouble (an aircraft
-lost its fix mid-flight) and where earlier runs found it, so known zones
-keep getting rechecked.
+lost its fix mid-flight), where earlier runs found it, and from a short
+list of places with long running interference, so those always get
+rechecked even when no military aircraft flies there.
 
 Cells are 1 x 1 degree squares. Each aircraft counts once per cell over
 the last 24 hours, with the latest fix it reported there.
@@ -22,10 +23,27 @@ import time
 BAD_NACP = 8
 RADIUS_NM = 250
 MIN_ALT = 10000  # feet
-CHECKS = 8  # area lookups per run, at 1 per second
-SPARE = 4  # of those, how many go round the world instead of known spots
+CHECKS = 10  # area lookups per run, at 1 per second
+KNOWN = 2  # of those, how many go to the known areas below
+SPARE = 4  # and how many go round the world instead
 KEEP_HOURS = 24
 MIN_AIRCRAFT = 20  # fewer than this in 24h and a share means nothing
+MIN_POOR = 2  # one odd receiver is not a zone
+
+# cells with long running, widely reported interference
+KNOWN_AREAS = [
+    "54,20",  # Kaliningrad and the southern Baltic
+    "59,27",  # Gulf of Finland
+    "69,29",  # Finnmark and Murmansk
+    "44,34",  # Black Sea and Crimea
+    "34,33",  # Eastern Mediterranean and Cyprus
+    "33,35",  # Lebanon and northern Israel
+    "35,41",  # Syria and Iraq
+    "26,53",  # Persian Gulf
+    "41,44",  # Caucasus
+    "37,126",  # Korean peninsula
+    "21,96",  # Myanmar
+]
 LOW = 0.02  # same bands as gpsjam.org
 HIGH = 0.10
 
@@ -114,10 +132,20 @@ def pick(state: dict, military: list[dict], recent: list[dict]) -> list[str]:
 
     chosen: list[str] = []
     for key in sorted(score, key=lambda k: score[k], reverse=True):
-        if len(chosen) >= CHECKS - SPARE:
+        if len(chosen) >= CHECKS - KNOWN - SPARE:
             break
         if not near(key, chosen):
             chosen.append(key)
+
+    # known areas take turns, a couple per run
+    turn = state.get("jam_known", 0)
+    for i in range(len(KNOWN_AREAS)):
+        if len(chosen) >= CHECKS - SPARE:
+            break
+        key = KNOWN_AREAS[(turn + i) % len(KNOWN_AREAS)]
+        if not near(key, chosen):
+            chosen.append(key)
+            state["jam_known"] = turn + i + 1
 
     # spare lookups walk round everywhere military aircraft are flying,
     # a few areas per run, so zones nobody flagged yet still get found
@@ -160,7 +188,7 @@ def sample(state: dict, keys: list[str], lookup, now: float) -> int:
 def zones(state: dict) -> list[dict]:
     out = []
     for key, (total, poor) in totals(state).items():
-        if total < MIN_AIRCRAFT or poor / total < LOW:
+        if total < MIN_AIRCRAFT or poor < MIN_POOR or poor / total < LOW:
             continue
         lat, lon = map(int, key.split(","))
         out.append(

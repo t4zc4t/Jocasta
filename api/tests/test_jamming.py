@@ -90,3 +90,20 @@ def test_sample_tallies_lookups(monkeypatch):
     assert jamming.sample(state, ["33,35"], lookup, NOW) == 2
     assert seen == ["/v3/lat/33.5/lon/35.5/dist/250"]
     assert jamming.totals(state)["33,35"] == (2, 1)
+
+
+def test_one_poor_fix_is_not_a_zone():
+    state = {}
+    jamming.tally(state, [ac(f"g{i}") for i in range(29)] + [ac("x", nacp=0)], NOW)
+    assert jamming.zones(state) == []
+
+
+def test_pick_takes_turns_on_known_areas():
+    state = {}
+    busy = [ac(f"m{i}", lat=-40.0 + i * 5, lon=-60.0 + i * 5) for i in range(4)]
+    for i, key in enumerate(["0,-160", "10,-150", "20,-140", "-10,-170"]):
+        state.setdefault("jam", {})[key] = {f"p{i}": [0, 1]}
+    first = jamming.pick(state, busy, [])
+    second = jamming.pick(state, busy, [])
+    assert first[4:6] == jamming.KNOWN_AREAS[:2]
+    assert second[4:6] == jamming.KNOWN_AREAS[2:4]

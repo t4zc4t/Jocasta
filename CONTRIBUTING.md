@@ -94,7 +94,10 @@ Jocasta is a free, open source strategic research workstation, live at t4zc4t.gi
 
 ## How changes go live here
 
-- Changes are committed straight to main for now, as small daily commits. PRs come later once the base is solid.
+- Every change goes on its own branch with a plain, specific name and comes in as a pull request, still small and daily. No direct pushes to main.
+- PR titles are a few plain words like a commit message, the description one or two short lines.
+- PRs are opened and merged in my browser, never through the API. Squash merge only, and the branch is deleted on merge.
+- The Checks workflow (API tests and lint, web lint and build) has to pass before a PR is merged.
 - I sometimes edit on GitHub, so fetch before you push.
 - Every push to main deploys through the Deploy site workflow to GitHub Pages.
 
@@ -123,6 +126,7 @@ Folders
 
 Workflows
 - Deploy site: on every push and twice a day (02:41 and 14:19 UTC), builds the data and the dashboard and publishes to GitHub Pages.
+- Checks: on every pull request, runs the API tests and lint and the web lint and build.
 - Dark watch: every 30 minutes, started by an outside timer on cron-job.org (22 and 52 past the hour, using a GitHub key that only has Actions access to this repo), with GitHub's own schedule kept as a backup. It keeps its state and feed on the watch-data branch as one amended commit, which the Movement page reads directly.
 
 Running it
@@ -146,3 +150,4 @@ Running it
 - 2026-12-13: Dark Watch runs on GitHub Actions.
 - 2026-12-14: Ships skipped for now.
 - 2026-12-21: An outside timer (cron-job.org) starts Dark Watch every 30 minutes, since GitHub's schedule fired only 4 to 6 times a day. Older UCDP years skipped, they aren't important for the site now.
+- 2026-12-21: Moved to branches and pull requests, squash merge only, with a Checks workflow that has to pass first.

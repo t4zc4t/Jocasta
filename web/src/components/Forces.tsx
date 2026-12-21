@@ -27,7 +27,7 @@ type Country = {
 
 type ForcesData = { countries: Country[]; nuclear_year: number };
 
-const ROWS = 10;
+const ROWS = 8;
 
 function money(value?: number) {
   if (value === undefined) return "–";

@@ -35,7 +35,7 @@ jobs:
           const b = await chromium.launch();
           for (const theme of ["dark", "light"]) {
             const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-            await p.goto("http://localhost:4173/Jocasta/");
+            await p.goto("http://localhost:4173/");
             if (theme === "light") await p.evaluate(() => document.querySelector("[aria-label*=theme i], .theme-toggle")?.click());
             await p.getByRole("button", { name: "Forces" }).first().click();
             await p.waitForSelector(".deals-card .deal-row", { timeout: 20000 });
@@ -52,7 +52,7 @@ jobs:
             await p.close();
           }
           const m = await b.newPage({ viewport: { width: 390, height: 844 } });
-          await m.goto("http://localhost:4173/Jocasta/");
+          await m.goto("http://localhost:4173/");
           await m.getByRole("button", { name: "Forces" }).first().click();
           await m.waitForSelector(".deals-card .deal-row", { timeout: 20000 });
           await m.screenshot({ path: "shots/forces-phone.png", fullPage: true });

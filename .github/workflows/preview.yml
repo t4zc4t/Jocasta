@@ -64,6 +64,7 @@ jobs:
             await p.locator(".atlas-places").screenshot({ path: `shots/places-${width}-${theme}.jpg`, quality: 50 });
             await go(p, "Forces");
             console.log(width, theme, "Forces", JSON.stringify(await check(p, ".deals-card")));
+            if (width === 320) console.log("wide", JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 12).map((e) => e.tagName + "." + [...e.classList].join(".") + " " + Math.round(e.getBoundingClientRect().right)))));
             if (width === 360 && theme === "mafia") await p.locator(".deals-card .card-head").screenshot({ path: "shots/deals-head-360.jpg", quality: 50 });
             await p.close();
           }
@@ -71,4 +72,4 @@ jobs:
           await b.close();
           JS
           mkdir -p shots && npm i --no-save playwright@1.63.0 >/dev/null && node shots.mjs
-          for f in shots/places-360-*.jpg shots/places-320-mafia.jpg shots/deals-head-360.jpg; do base64 -w 2000 "$f" | sed "s|^|IMG $(basename "$f") |"; done
+          for f in shots/places-320-mafia.jpg; do base64 -w 2000 "$f" | sed "s|^|IMG $(basename "$f") |"; done

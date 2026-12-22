@@ -1822,6 +1822,13 @@ a.panel-small {
   }
 }
 
+@media (max-width: 400px) {
+  /* a heading and a picker don't both fit on one row this narrow */
+  .card-head {
+    flex-wrap: wrap;
+  }
+}
+
 /* atlas places */
 
 .atlas-places {

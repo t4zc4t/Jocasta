@@ -4,7 +4,7 @@ Jocasta is meant to be a free, open source research site for following what is h
 
 ## How it will run
 
-No paid servers. Scheduled jobs on GitHub Actions fetch data from sources whose terms allow it, check it, and publish versioned data files. The website is static on GitHub Pages and reads those files in the browser with DuckDB-WASM. The same code also runs locally for offline research.
+No paid servers. Scheduled jobs on GitHub Actions fetch data from sources whose terms allow it, check it, and publish versioned data files. The website is static on GitHub Pages and reads those files in the browser. The same code also runs locally for offline research.
 
 ## Where it stands
 
@@ -18,7 +18,12 @@ Done so far:
 - replay in the local dashboard: an "As of" date for the map, feed and event details
 - a source registry and an importer for UCDP GED
 - real UCDP data for 2024 and 2025 on the public site, built into static files on every deploy, evidence included
-- GDELT registered with its terms checked, ready for an importer
+- a GDELT importer for recent fighting, assaults, mass violence and protests
+- a strategic atlas from Wikidata: military air, sea and army bases, the main sea chokepoints, and running energy sites
+- daily ship counts through 28 sea chokepoints from IMF PortWatch
+- Dark Watch every 30 minutes: military aircraft that go dark, come back somewhere they couldn't have flown to, or lose GPS, plus GPS interference zones
+- a Forces page with nuclear arsenals, military spending and personnel, and the latest year's arms deals from SIPRI
+- pull requests with tests and a build check before anything reaches main
 
 ## Phases
 
@@ -28,7 +33,7 @@ The base everything else stands on. Sources with their licences, claims, links b
 
 ### 2. First real data
 
-Start with one historical dataset whose licence clearly allows reuse: UCDP, now in for 2024 and 2025. Then GDELT for recent event discovery, registered and next up. Each source gets its terms checked first and written into its source record. Rate limits get respected and cached so jobs never hammer anyone.
+Start with one historical dataset whose licence clearly allows reuse: UCDP, now in for 2024 and 2025. Then GDELT for recent event discovery, now in too. Each source gets its terms checked first and written into its source record. Rate limits get respected and cached so jobs never hammer anyone.
 
 ### 3. Situational picture
 
@@ -36,11 +41,11 @@ Global event map, timelines, regional views, and a freshness and confidence labe
 
 ### 4. Strategic atlas
 
-Publicly documented, permanent places only: bases, ports, airfields, chokepoints, undersea cables, energy and trade infrastructure. Plus treaties and sanctions. Every entry cites where it came from.
+Publicly documented, permanent places only: bases, ports, airfields, chokepoints, undersea cables, energy and trade infrastructure. Plus treaties and sanctions. Every entry cites where it came from. Bases, chokepoints and energy sites are in. Undersea cables wait for a free source with full routes, and treaties and sanctions aren't started.
 
 ### 5. Observatories
 
-Separate views for conflict, aviation and maritime trends, disasters and humanitarian crises, publicly reported cyber incidents, elections and diplomacy, arms transfers (SIPRI), and economic pressure like trade, commodities and currencies. Aviation and maritime stay at aggregate and historical level.
+Separate views for conflict, aviation and maritime trends, disasters and humanitarian crises, publicly reported cyber incidents, elections and diplomacy, arms transfers (SIPRI), and economic pressure like trade, commodities and currencies. Arms transfers, chokepoint traffic and Dark Watch for military aircraft are in. Ships wait for a free feed that shows warships.
 
 ### 6. Analyst tools
 
@@ -65,7 +70,7 @@ Last on purpose. Regional forecasts tested only on past periods they never saw, 
 ## Lines it won't cross
 
 - No tracking of private individuals, no people search.
-- No live or actionable military positions, troop movements or unit routes. Only documented permanent sites, history and aggregates.
+- Live data only from free sources whose terms allow it, and only what's safe to publish.
 - Map coordinates are rounded to about a kilometre.
 - No country borders are drawn, since many are disputed. Place names don't imply any position on disputed territory.
 - Every source is used within its licence, attribution and rate limits. Unknown terms are treated as "no".

@@ -106,12 +106,13 @@ Jocasta is a free, open source strategic research workstation, live at t4zc4t.gi
 - Theme is the Dazai look, Port Mafia dark by default and Detective Agency light.
 - No country border lines on the map, with the note that place names imply no position on disputed territory.
 - Air and Sites layers are military only, nothing civil or commercial.
+- The Energy layer shows nuclear power plants, LNG terminals, oil refineries and offshore wind farms from Wikidata, only ones that are running. No undersea cables, since no free source has their full routes.
 - The old no live or operational positions rule is gone: use what is free and safe for the site.
 - UCDP comes from the free CSV download, no token. Demo seed data only goes into an empty database.
 - No on-screen credit for the nuclear data, its source stays in nuclear.toml and the README. Credits that a source's terms require, like GDELT's and adsb.fi's, stay.
 - Forces data: do what's possible now, upgrade later.
 - Arms deals come from SIPRI, the latest published year only, with SIPRI's credit line on the card as its terms require.
-- On hold until I say: nothing right now.
+- On hold until I say: ships.
 - Only UCDP 2024 and 2025 are loaded, older years are skipped.
 
 ## Site map
@@ -120,7 +121,7 @@ How it fits together: api/ is the evidence core (append-only SQLite store, every
 
 Folders
 - web/src/: App.tsx (the dashboard and its tabs), components/ (WorldMap, EventPanel, Forces, Deals, Chokepoints, DarkWatch, WatchMap, and the shared Pager and Picker that every paged list and dropdown uses), lib/ (api.ts for the local API, published.ts for the static files, atlas.ts, theme.ts), data/ (sample.ts demo records, fromApi.ts).
-- api/src/jocasta/: store.py (the store and replay), event.py, claim.py, source.py (the models), app.py (the read-only API), export.py (static files), importers/ (UCDP, GDELT), atlas.py (military places from Wikidata), movement.py (chokepoint traffic), forces.py (nuclear.toml plus World Bank numbers), deals.py (SIPRI arms deals), darkwatch.py, jamming.py and icao.py (Dark Watch), sources.toml (every source with its licence and terms), seed.py (demo data).
+- api/src/jocasta/: store.py (the store and replay), event.py, claim.py, source.py (the models), app.py (the read-only API), export.py (static files), importers/ (UCDP, GDELT), atlas.py (military places and energy sites from Wikidata), movement.py (chokepoint traffic), forces.py (nuclear.toml plus World Bank numbers), deals.py (SIPRI arms deals), darkwatch.py, jamming.py and icao.py (Dark Watch), sources.toml (every source with its licence and terms), seed.py (demo data).
 - api/tests/: the pytest tests.
 - docs/ROADMAP.md: the long-term phases and the lines it won't cross.
 - boot.cmd: one-click local launch on Windows.
@@ -155,3 +156,5 @@ Running it
 - 2026-12-21: Moved to branches and pull requests, squash merge only, with a Checks workflow that has to pass first.
 - 2026-12-21: Build the arms deals tracker from SIPRI, ships from the Finland and Norway open feeds, and undersea cables and energy sites next. SIPRI's credit shows on the deals card since its terms require it.
 - 2026-12-21: The shared rules' master copy moved to site-starter, which is public, so no repo names another project.
+- 2026-12-22: Ships skipped for now, since no free feed shows warships.
+- 2026-12-22: Energy sites go on the atlas from Wikidata, undersea cables skipped since only OpenStreetMap has routes and it needs an on-screen credit.

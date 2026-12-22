@@ -8,12 +8,13 @@ import {
   Plane,
   Radio,
   Ship,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 
 // Demo records only. Nothing here is real data.
 
-export type LayerId = "events" | "aviation" | "maritime" | "sites";
+export type LayerId = "events" | "aviation" | "maritime" | "sites" | "energy";
 
 export type SignalStatus = "REVIEW" | "CONFLICT" | "TRACEABLE" | "UPDATED";
 
@@ -146,6 +147,13 @@ export const LAYERS: MapLayer[] = [
     color: "#8C9AB8",
     mapLayerId: "demo-sites",
   },
+  {
+    id: "energy",
+    label: "Energy",
+    icon: Zap,
+    color: "#8FBF3F",
+    mapLayerId: "demo-energy",
+  },
 ];
 
 export const SAMPLE_RECORDS: SampleRecord[] = [
@@ -164,6 +172,11 @@ export const SAMPLE_RECORDS: SampleRecord[] = [
     kind: "sites",
     label: "Synthetic public-site record D",
     coordinates: [71, 48],
+  },
+  {
+    kind: "energy",
+    label: "Synthetic energy site E",
+    coordinates: [5, 56],
   },
 ];
 

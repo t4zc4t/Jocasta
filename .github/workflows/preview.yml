@@ -1,0 +1,87 @@
+name: Preview
+
+on:
+  push:
+    branches: [data-backup-branch]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Seed the backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git ls-remote --exit-code origin data-backup; then echo "data-backup already there"; exit 0; fi
+          mkdir -p /tmp/seed && cd /tmp/seed
+          gh api repos/${{ github.repository }}/actions/artifacts/17404504015/zip > site.zip
+          unzip -q site.zip && mkdir site && tar -xf artifact.tar -C site
+          mkdir backup && cp site/data/movement.json backup/
+          for f in atlas.json forces.json deals.json; do curl -fsSL -o "backup/$f" "https://t4zc4t.github.io/Jocasta/data/$f"; done
+          python3 -c "import json;m=json.load(open('backup/movement.json'));print('chokepoints',len(m['chokepoints']),max(p['last'] for p in m['chokepoints']));print('atlas',len(json.load(open('backup/atlas.json'))));print('forces',len(json.load(open('backup/forces.json'))['countries']));print('deals',len(json.load(open('backup/deals.json'))['deals']))"
+          cd backup
+          git init -q -b data-backup
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Update data backup"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" data-backup
+  shots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci && npm run build
+      - name: Shots
+        run: |
+          npx --yes playwright@1.63.0 install --with-deps chromium >/dev/null
+          npx vite preview --port 4173 > vite.log 2>&1 &
+          sleep 5
+          cat > shots.mjs <<'JS'
+          import { chromium } from "playwright";
+          const b = await chromium.launch();
+          async function shot(width, theme, open, name) {
+            const p = await b.newPage({ viewport: { width, height: 720 } });
+            await p.goto("http://localhost:4173/");
+            await p.waitForSelector(".masthead");
+            if (theme === "light") await p.evaluate(() => document.querySelector(".theme-btn")?.click());
+            if (open) await p.locator(".menu-btn").click();
+            await p.waitForTimeout(800);
+            const m = await p.evaluate(() => ({
+              page: document.documentElement.scrollWidth,
+              header: document.querySelector(".masthead").scrollWidth,
+              tabs: getComputedStyle(document.querySelector(".tabs")).display,
+              menuBtn: getComputedStyle(document.querySelector(".menu-btn")).display,
+            }));
+            console.log(name, width, theme, open ? "open" : "closed", JSON.stringify(m));
+            await p.screenshot({ path: `shots/${name}.jpg`, quality: 55, clip: { x: 0, y: 0, width, height: open ? 520 : 260 } });
+            if (open) {
+              await p.keyboard.press("Escape");
+              await p.waitForTimeout(300);
+              console.log(name, "after Escape", await p.locator(".phone-menu").count());
+              await p.locator(".menu-btn").click();
+              await p.locator(".phone-link", { hasText: "Atlas" }).click();
+              await p.waitForTimeout(300);
+              console.log(name, "after link", await p.locator(".phone-menu").count(), await p.locator("h1").innerText());
+            }
+            await p.close();
+          }
+          await shot(320, "dark", false, "w320-closed");
+          await shot(320, "dark", true, "w320-open");
+          await shot(360, "dark", true, "w360-open");
+          await shot(412, "light", true, "w412-open-light");
+          await shot(360, "light", false, "w360-closed-light");
+          await shot(1440, "dark", false, "w1440");
+          await b.close();
+          JS
+          mkdir -p shots && npm i --no-save playwright@1.63.0 >/dev/null && node shots.mjs
+          for f in shots/*.jpg; do base64 -w 2000 "$f" | sed "s|^|IMG $(basename "$f") |"; done

@@ -1,7 +1,9 @@
 import json
 from datetime import date, timedelta
 
-from jocasta.movement import CREDIT, main, summarise
+import pytest
+
+from jocasta.movement import CREDIT, fetch, main, summarise
 
 
 def days(name, start, counts):
@@ -49,3 +51,47 @@ def test_main_writes_movement(tmp_path, monkeypatch):
     assert main([str(tmp_path)]) == 0
     data = json.loads((tmp_path / "movement.json").read_text())
     assert data["chokepoints"][0]["name"] == "Test Strait"
+
+
+class Reply:
+    def __init__(self, body):
+        self.body = json.dumps(body).encode()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def read(self, *args):
+        return self.body
+
+
+def test_busy_minute_is_retried(monkeypatch):
+    replies = [
+        {"error": {"code": 429, "message": "Too many requests"}},
+        {"features": [{"attributes": {"portid": "a"}}]},
+    ]
+    monkeypatch.setattr(
+        "jocasta.movement.urllib.request.urlopen",
+        lambda url, timeout: Reply(replies.pop(0)),
+    )
+    waits = []
+    assert fetch(date(2026, 1, 1), wait=waits.append) == [{"portid": "a"}]
+    assert waits == [65]
+
+
+def test_refused_query_is_an_error_not_an_empty_page(monkeypatch):
+    monkeypatch.setattr(
+        "jocasta.movement.urllib.request.urlopen",
+        lambda url, timeout: Reply({"error": {"code": 400, "message": "bad"}}),
+    )
+    with pytest.raises(RuntimeError):
+        fetch(date(2026, 1, 1), wait=lambda s: None)
+
+
+def test_nothing_is_written_without_chokepoints(tmp_path, monkeypatch):
+    monkeypatch.setattr("jocasta.movement.fetch", lambda since: [])
+    with pytest.raises(SystemExit):
+        main([str(tmp_path)])
+    assert not (tmp_path / "movement.json").exists()

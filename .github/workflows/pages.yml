@@ -26,6 +26,8 @@ env:
   GDELT_FILES: "96"
   # files from earlier deploys are cached, so the site keeps this many days
   GDELT_DAYS: "30"
+  # the published data files, kept when a fresh fetch fails
+  LIVE_DATA: "https://t4zc4t.github.io/Jocasta/data"
 
 jobs:
   build:
@@ -64,10 +66,14 @@ jobs:
           uv run python -m jocasta.importers.ucdp data/GEDEvent_v*.csv "${years[@]}"
           uv run python -m jocasta.importers.gdelt --files "$GDELT_FILES" --keep-days "$GDELT_DAYS" || echo "GDELT skipped this deploy"
           uv run python -m jocasta.export ../web/public/data
-          uv run python -m jocasta.atlas ../web/public/data || echo "Atlas skipped this deploy"
-          uv run python -m jocasta.movement ../web/public/data || echo "Movement skipped this deploy"
-          uv run python -m jocasta.forces ../web/public/data || echo "Forces skipped this deploy"
-          uv run python -m jocasta.deals ../web/public/data --cache data/sipri || echo "Deals skipped this deploy"
+          # a job that fails keeps the copy that's live now instead of dropping it
+          keep_live() {
+            curl -fsSL --retry 3 -o "../web/public/data/$1" "$LIVE_DATA/$1" && echo "Kept the live $1" || echo "No live $1 to keep"
+          }
+          uv run python -m jocasta.atlas ../web/public/data || keep_live atlas.json
+          uv run python -m jocasta.movement ../web/public/data || keep_live movement.json
+          uv run python -m jocasta.forces ../web/public/data || keep_live forces.json
+          uv run python -m jocasta.deals ../web/public/data --cache data/sipri || keep_live deals.json
       - uses: actions/setup-node@v7
         with:
           node-version: 26

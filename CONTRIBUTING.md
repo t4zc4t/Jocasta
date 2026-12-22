@@ -127,7 +127,7 @@ Folders
 - boot.cmd: one-click local launch on Windows.
 
 Workflows
-- Deploy site: on every push and twice a day (02:41 and 14:19 UTC), builds the data and the dashboard and publishes to GitHub Pages.
+- Deploy site: on every push and twice a day (02:41 and 14:19 UTC), builds the data and the dashboard and publishes to GitHub Pages. When the atlas, movement, forces or deals job fails, it keeps the file that's live now instead of dropping it.
 - Checks: on every pull request, runs the API tests and lint and the web lint and build.
 - Dark watch: every 30 minutes, started by an outside timer on cron-job.org (22 and 52 past the hour, using a GitHub key that only has Actions access to this repo), with GitHub's own schedule kept as a backup. It keeps its state and feed on the watch-data branch as one amended commit, which the Movement page reads directly.
 
@@ -143,6 +143,7 @@ Running it
 - SIPRI's terms only allow free use for less than a tenth of its database, so never load more than one year of deals.
 - GitHub drops a lot of scheduled runs, so schedules are kept thin and every run is safe to repeat. Dark Watch ran only 4 to 6 times a day on GitHub's schedule alone, which is why the outside timer starts it.
 - A GPS zone needs at least 2 aircraft with a poor fix. One odd receiver painted false zones before.
+- Every deploy builds the data from scratch, so a failed fetch used to drop that file from the live site. A World Bank timeout emptied the Forces page, and PortWatch's shared request limit (it answers with an error, not an empty list) emptied Movement. Failed jobs now keep the live copy, and Movement retries a busy minute and never writes an empty file.
 
 ## Decisions log
 
@@ -158,3 +159,4 @@ Running it
 - 2026-12-21: The shared rules' master copy moved to site-starter, which is public, so no repo names another project.
 - 2026-12-22: Ships skipped for now, since no free feed shows warships.
 - 2026-12-22: Energy sites go on the atlas from Wikidata, undersea cables skipped since only OpenStreetMap has routes and it needs an on-screen credit.
+- 2026-12-22: Failed data jobs keep the live copy, after a World Bank timeout emptied the Forces page and PortWatch's request limit emptied Movement.

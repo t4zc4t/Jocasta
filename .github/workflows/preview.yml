@@ -26,27 +26,11 @@ jobs:
         run: |
           mkdir -p dist/data
           for f in index.json atlas.json movement.json forces.json deals.json; do curl -fsSL -o "dist/data/$f" "$LIVE_DATA/$f" || true; done
-          python3 -c "import json;i=json.load(open('dist/data/index.json'));print(list(i)[:5])" || true
-          python3 -c "import json;import glob" || true
-          curl -fsSL "$LIVE_DATA/index.json" | python3 -c "import sys,json;i=json.load(sys.stdin);[print(m) for m in i.get('months',[])[-3:]]" || true
-      - name: Months
-        run: |
-          python3 - <<'PY'
-          import json, urllib.request, os
-          i = json.load(open("dist/data/index.json"))
-          names = set()
-          def walk(o):
-              if isinstance(o, str) and o.endswith(".json"): names.add(o)
-              elif isinstance(o, dict): [walk(v) for v in o.values()]
-              elif isinstance(o, list): [walk(v) for v in o]
-          walk(i)
-          for n in names:
-              try:
-                  urllib.request.urlretrieve(os.environ["LIVE_DATA"] + "/" + n, "dist/data/" + n)
-              except Exception as e:
-                  print("skip", n, e)
-          print(len(names), "files")
-          PY
+          for m in $(python3 -c "import json;print(' '.join(sorted(json.load(open('dist/data/index.json'))['months'])[-3:]))"); do
+            curl -fsSL -o "dist/data/events-$m.json" "$LIVE_DATA/events-$m.json" || true
+            curl -fsSL -o "dist/data/evidence-$m.json" "$LIVE_DATA/evidence-$m.json" || true
+          done
+          ls dist/data
       - name: Shots
         run: |
           npx --yes playwright@1.63.0 install --with-deps chromium >/dev/null

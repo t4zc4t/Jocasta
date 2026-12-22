@@ -1795,6 +1795,13 @@ a.panel-small {
 }
 
 @media (max-width: 560px) {
+  /* on a phone the layer buttons wrap and ran under the map credit */
+  .legend {
+    top: 42px;
+    right: 52px;
+    bottom: auto;
+  }
+
   .choke-list li {
     grid-template-columns: minmax(0, 1fr) 64px 52px 40px;
   }
@@ -1819,6 +1826,12 @@ a.panel-small {
 /* type names run longer than country names */
 .atlas-places .rank-list button {
   grid-template-columns: 160px minmax(0, 1fr) 56px;
+}
+
+@media (max-width: 560px) {
+  .atlas-places .rank-list button {
+    grid-template-columns: 130px minmax(0, 1fr) 48px;
+  }
 }
 
 /* dark watch */

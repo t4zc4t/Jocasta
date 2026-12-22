@@ -43,7 +43,7 @@ export default function AtlasPlaces({ places, layers, query }: AtlasPlacesProps)
     () =>
       places
         .filter((p) => layers[p.kind])
-        .sort((a, b) => a.label.localeCompare(b.label)),
+        .sort((a, b) => a.label.localeCompare(b.label, undefined, { ignorePunctuation: true })),
     [places, layers],
   );
 

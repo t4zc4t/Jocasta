@@ -15,8 +15,8 @@ type Chokepoint = {
 
 type Movement = { credit: string; chokepoints: Chokepoint[] };
 
-// two columns of 7 on a wide screen
-const ROWS = 14;
+// fills whole rows at two or three columns
+const ROWS = 12;
 
 function Spark({ days }: { days: number[] }) {
   if (days.length < 2) return null;

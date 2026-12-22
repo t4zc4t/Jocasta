@@ -1,0 +1,74 @@
+name: Preview
+
+on:
+  push:
+    branches: [places-phone-fix]
+
+permissions:
+  contents: read
+
+env:
+  LIVE_DATA: "https://t4zc4t.github.io/Jocasta/data"
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci && npm run build
+      - name: Live data
+        run: |
+          mkdir -p dist/data
+          for f in index.json atlas.json movement.json forces.json deals.json; do curl -fsSL -o "dist/data/$f" "$LIVE_DATA/$f" || true; done
+          for m in $(python3 -c "import json;print(' '.join(sorted(json.load(open('dist/data/index.json'))['months'])[-3:]))"); do
+            curl -fsSL -o "dist/data/events-$m.json" "$LIVE_DATA/events-$m.json" || true
+            curl -fsSL -o "dist/data/evidence-$m.json" "$LIVE_DATA/evidence-$m.json" || true
+          done
+          ls dist/data
+      - name: Shots
+        run: |
+          npx --yes playwright@1.63.0 install --with-deps chromium >/dev/null
+          npx vite preview --port 4173 > vite.log 2>&1 &
+          sleep 5
+          cat > shots.mjs <<'JS'
+          import { chromium } from "playwright";
+          const b = await chromium.launch();
+          const errors = [];
+          const go = async (p, view) => {
+            await p.evaluate((v) => [...document.querySelectorAll("button.tab")].find((t) => t.innerText.trim() === v)?.click(), view);
+            await p.waitForTimeout(6000);
+          };
+          const check = (p, sel) => p.evaluate((sel) => {
+            const card = document.querySelector(sel);
+            if (!card) return "missing";
+            const box = card.getBoundingClientRect();
+            const pad = parseFloat(getComputedStyle(card).paddingRight) || 18;
+            const picker = card.querySelector(".picker-button")?.getBoundingClientRect();
+            const names = [...card.querySelectorAll(".list-name")];
+            return { height: document.documentElement.scrollHeight, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth, pickerInside: picker ? picker.right <= box.right - pad + 1 : null, ellipsis: names.length ? getComputedStyle(names[0]).textOverflow : null, cut: names.filter((n) => n.scrollWidth > n.clientWidth).length };
+          }, sel);
+          for (const [width, theme] of [[1440, "mafia"], [320, "mafia"], [360, "mafia"], [360, "agency"], [412, "mafia"]]) {
+            const p = await b.newPage({ viewport: { width, height: 900 } });
+            p.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
+            await p.addInitScript((t) => localStorage.setItem("jocasta-theme", t), theme);
+            await p.goto("http://localhost:4173/");
+            await p.waitForTimeout(5000);
+            await go(p, "Atlas");
+            console.log(width, theme, "Atlas", JSON.stringify(await check(p, ".atlas-places")));
+            await p.locator(".atlas-places").screenshot({ path: `shots/places-${width}-${theme}.jpg`, quality: 50 });
+            await go(p, "Forces");
+            console.log(width, theme, "Forces", JSON.stringify(await check(p, ".deals-card")));
+            if (width === 360 && theme === "mafia") await p.locator(".deals-card .card-head").screenshot({ path: "shots/deals-head-360.jpg", quality: 50 });
+            await p.close();
+          }
+          console.log("errors", errors.length, errors[0] || "");
+          await b.close();
+          JS
+          mkdir -p shots && npm i --no-save playwright@1.63.0 >/dev/null && node shots.mjs
+          for f in shots/places-360-*.jpg shots/places-320-mafia.jpg shots/deals-head-360.jpg; do base64 -w 2000 "$f" | sed "s|^|IMG $(basename "$f") |"; done

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Pager, { clampPage } from "./Pager";
 
 // built by python -m jocasta.movement, counts only, never single ships
 type Chokepoint = {
@@ -13,6 +14,9 @@ type Chokepoint = {
 };
 
 type Movement = { credit: string; chokepoints: Chokepoint[] };
+
+// two columns of 7 on a wide screen
+const ROWS = 14;
 
 function Spark({ days }: { days: number[] }) {
   if (days.length < 2) return null;
@@ -30,6 +34,7 @@ function Spark({ days }: { days: number[] }) {
 
 export default function Chokepoints() {
   const [data, setData] = useState<Movement | null | "missing">(null);
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     let stopped = false;
@@ -60,7 +65,10 @@ export default function Chokepoints() {
       {data && data !== "missing" && (
         <>
           <ul className="choke-list">
-            {data.chokepoints.map((c) => (
+            {data.chokepoints
+              .slice(clampPage(page, ROWS, data.chokepoints.length) * ROWS)
+              .slice(0, ROWS)
+              .map((c) => (
               <li key={c.name}>
                 <span className="choke-name">{c.name}</span>
                 <Spark days={c.days} />
@@ -73,6 +81,12 @@ export default function Chokepoints() {
               </li>
             ))}
           </ul>
+          <Pager
+            page={clampPage(page, ROWS, data.chokepoints.length)}
+            size={ROWS}
+            total={data.chokepoints.length}
+            onPage={setPage}
+          />
           <p className="fine-print">
             {data.credit}. Up to {data.chokepoints[0]?.last}.
           </p>

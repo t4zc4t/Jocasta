@@ -47,6 +47,9 @@ export type SampleRecord = {
   meta?: string;
   detail?: string;
   source?: string;
+  // atlas places only, for the places list
+  country?: string;
+  type?: string;
 };
 
 export type Metric = {

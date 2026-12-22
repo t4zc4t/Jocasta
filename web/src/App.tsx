@@ -56,6 +56,7 @@ import { usePublished } from "./lib/published";
 import { useTheme } from "./lib/theme";
 
 const EventPanel = lazy(() => import("./components/EventPanel"));
+const AtlasPlaces = lazy(() => import("./components/AtlasPlaces"));
 const Chokepoints = lazy(() => import("./components/Chokepoints"));
 const Forces = lazy(() => import("./components/Forces"));
 const DarkWatch = lazy(() => import("./components/DarkWatch"));
@@ -731,6 +732,12 @@ export default function App() {
           </article>
           )}
         </section>
+        )}
+
+        {view === "atlas" && atlas && (
+          <Suspense fallback={null}>
+            <AtlasPlaces places={atlas} layers={layers} query={query} />
+          </Suspense>
         )}
 
         {(view === "overview" || view === "research") && (

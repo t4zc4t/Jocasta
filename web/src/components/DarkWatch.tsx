@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import MapGuard from "./MapGuard";
+import Pager, { clampPage } from "./Pager";
 import type { JamZone } from "./WatchMap";
 
 const WatchMap = lazy(() => import("./WatchMap"));
@@ -33,7 +34,7 @@ type Watch = {
 };
 
 const LABEL = { dark: "Went dark", back: "Back", gps: "GPS lost" };
-const SHOWN = 40;
+const ROWS = 6;
 
 function ago(seconds: number, now: number) {
   const minutes = Math.max(0, Math.round((now - seconds) / 60));
@@ -53,6 +54,7 @@ function detail(e: WatchEvent) {
 export default function DarkWatch() {
   const [data, setData] = useState<Watch | null | "missing">(null);
   const [only, setOnly] = useState<"" | WatchEvent["kind"]>("");
+  const [page, setPage] = useState(0);
   // read once per load, the feed only moves every 30 minutes
   const [now] = useState(() => Date.now() / 1000);
 
@@ -102,6 +104,8 @@ export default function DarkWatch() {
     [shown, now],
   );
 
+  const shownPage = clampPage(page, ROWS, shown.length);
+
   const zones =
     data && data !== "missing" && (!only || only === "gps")
       ? (data.jamming ?? [])
@@ -121,7 +125,10 @@ export default function DarkWatch() {
                 key={k || "all"}
                 type="button"
                 className={`ghost-btn ${only === k ? "is-on" : ""}`}
-                onClick={() => setOnly(k)}
+                onClick={() => {
+                  setOnly(k);
+                  setPage(0);
+                }}
               >
                 {k ? LABEL[k] : "All"}
               </button>
@@ -161,7 +168,7 @@ export default function DarkWatch() {
           )}
           <ul className="watch-list">
             {shown
-              .slice(0, SHOWN)
+              .slice(shownPage * ROWS, (shownPage + 1) * ROWS)
               .map((e) => (
                 <li key={`${e.kind}-${e.time}-${e.callsign}-${e.lat}`}>
                   <span className={`watch-kind kind-${e.kind}`}>{LABEL[e.kind]}</span>
@@ -177,6 +184,9 @@ export default function DarkWatch() {
                 </li>
               ))}
           </ul>
+          {shown.length > 0 && (
+            <Pager page={shownPage} size={ROWS} total={shown.length} onPage={setPage} />
+          )}
           <p className="fine-print">
             <span>
               Aircraft data:{" "}

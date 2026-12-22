@@ -1303,6 +1303,7 @@ a.panel-small {
 }
 
 .chokepoints .choke-list,
+.chokepoints .pager,
 .chokepoints .fine-print,
 .chokepoints .panel-note {
   margin-right: 18px;
@@ -1616,26 +1617,26 @@ a.panel-small {
   cursor: default;
 }
 
-/* arms deals */
+/* arms deals, and the paged list with a ranking beside it that the atlas shares */
 
 .deals-card {
   grid-column: 1 / -1;
 }
 
-.deals-body {
+.split-body {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 24px;
 }
 
-.deals-list ul,
+.split-list ul,
 .rank-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.deal-row {
+.list-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 64px;
   gap: 2px 12px;
@@ -1649,12 +1650,12 @@ a.panel-small {
   text-align: left;
 }
 
-.deal-row:hover,
-.deal-row.is-open {
+.list-row:hover,
+.list-row.is-open {
   color: var(--text);
 }
 
-.deal-route {
+.list-title {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1664,19 +1665,19 @@ a.panel-small {
   white-space: nowrap;
 }
 
-.deal-route svg {
+.list-title svg {
   flex: none;
   color: var(--red-text);
 }
 
-.deal-num {
+.list-num {
   color: var(--text);
   font-family: "DM Mono", monospace;
   font-size: 12px;
   text-align: right;
 }
 
-.deal-weapon {
+.list-sub {
   grid-column: 1 / 3;
   overflow: hidden;
   color: var(--faint);
@@ -1685,7 +1686,7 @@ a.panel-small {
   white-space: nowrap;
 }
 
-.deal-detail {
+.list-detail {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
@@ -1694,7 +1695,7 @@ a.panel-small {
   border-bottom: 1px solid var(--line);
 }
 
-.deal-detail dt {
+.list-detail dt {
   color: var(--faint);
   font-family: "DM Mono", monospace;
   font-size: 10px;
@@ -1702,7 +1703,7 @@ a.panel-small {
   text-transform: uppercase;
 }
 
-.deal-detail dd {
+.list-detail dd {
   margin: 2px 0 0;
   color: var(--text);
   font-size: 12.5px;
@@ -1778,7 +1779,7 @@ a.panel-small {
 }
 
 @media (max-width: 760px) {
-  .deals-body {
+  .split-body {
     grid-template-columns: 1fr;
   }
 }
@@ -1794,12 +1795,42 @@ a.panel-small {
 }
 
 @media (max-width: 560px) {
+  /* on a phone the layer buttons wrap and ran under the map credit */
+  .legend {
+    top: 42px;
+    right: 52px;
+    bottom: auto;
+  }
+
   .choke-list li {
     grid-template-columns: minmax(0, 1fr) 64px 52px 40px;
   }
 
   .spark {
     width: 64px;
+  }
+}
+
+/* atlas places */
+
+.atlas-places {
+  margin-top: 16px;
+  padding: 0 18px 14px;
+}
+
+.atlas-places .card-head {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* type names run longer than country names */
+.atlas-places .rank-list button {
+  grid-template-columns: 160px minmax(0, 1fr) 56px;
+}
+
+@media (max-width: 560px) {
+  .atlas-places .rank-list button {
+    grid-template-columns: 130px minmax(0, 1fr) 48px;
   }
 }
 
@@ -1812,6 +1843,7 @@ a.panel-small {
 
 .watch .watch-stats,
 .watch .watch-list,
+.watch .pager,
 .watch .fine-print,
 .watch .panel-note {
   margin-right: 18px;
@@ -1875,8 +1907,6 @@ a.panel-small {
 }
 
 .watch-list {
-  max-height: 420px;
-  overflow-y: auto;
   margin-top: 0;
   margin-bottom: 10px;
   padding: 0;

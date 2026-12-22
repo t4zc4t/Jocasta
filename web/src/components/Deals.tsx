@@ -121,8 +121,8 @@ export default function Deals() {
         <Picker label="Country" value={country} options={options} onChange={choose} />
       </div>
 
-      <div className="deals-body">
-        <div className="deals-list">
+      <div className="split-body">
+        <div className="split-list">
           <ul>
             {rows.map((d, i) => {
               const open = openRow === d;
@@ -130,24 +130,24 @@ export default function Deals() {
                 <li key={shownPage * ROWS + i}>
                   <button
                     type="button"
-                    className={`deal-row ${open ? "is-open" : ""}`}
+                    className={`list-row ${open ? "is-open" : ""}`}
                     aria-expanded={open}
                     onClick={() => setOpenRow(open ? null : d)}
                   >
-                    <span className="deal-route">
+                    <span className="list-title">
                       {d.supplier}
                       <ArrowRight size={12} />
                       {d.recipient}
                     </span>
-                    <span className="deal-num">
+                    <span className="list-num">
                       {d.number === null ? "–" : d.number.toLocaleString()}
                     </span>
-                    <span className="deal-weapon">
+                    <span className="list-sub">
                       {d.weapon} · {d.kind}
                     </span>
                   </button>
                   {open && (
-                    <dl className="deal-detail">
+                    <dl className="list-detail">
                       <div>
                         <dt>Ordered</dt>
                         <dd>
@@ -184,7 +184,7 @@ export default function Deals() {
           />
         </div>
 
-        <div className="deals-rank">
+        <div className="split-rank">
           <div className="switch" role="tablist" aria-label="Ranking">
             {(["suppliers", "recipients"] as Side[]).map((s) => (
               <button

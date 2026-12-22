@@ -30,6 +30,8 @@ function loadAtlas(): Promise<SampleRecord[] | null> {
         meta: p.country ? `${p.kind} · ${p.country}` : p.kind,
         detail: "Permanent, publicly documented place.",
         source: `Wikidata ${p.wikidata}`,
+        country: p.country,
+        type: p.kind,
       })),
     )
     .catch(() => null);

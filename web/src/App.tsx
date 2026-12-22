@@ -17,6 +17,7 @@ import {
   Globe,
   Layers,
   MapPin,
+  Menu,
   Shield,
   Activity,
   Moon,
@@ -49,6 +50,7 @@ import {
   type ApiStatus,
 } from "./lib/api";
 import { useAtlas } from "./lib/atlas";
+import { useDismiss } from "./lib/dismiss";
 import { usePublished } from "./lib/published";
 import { useTheme } from "./lib/theme";
 
@@ -219,6 +221,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [onlyReview, setOnlyReview] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
+  const [showMenu, setShowMenu] = useState(false);
   const [layers, setLayers] = useState(EVENTS_ONLY);
   const [openEvent, setOpenEvent] = useState<string | null>(null);
   const [from, setFrom] = useState("");
@@ -228,7 +231,6 @@ export default function App() {
   const [kind, setKind] = useState("");
 
   const searchRef = useRef<HTMLInputElement | null>(null);
-  const notesRef = useRef<HTMLDivElement | null>(null);
 
   const closePanel = useCallback(() => setOpenEvent(null), []);
 
@@ -316,26 +318,29 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // close notes on Escape or a click outside
-  useEffect(() => {
-    if (!showNotes) return;
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setShowNotes(false);
-    }
-    function onDown(event: PointerEvent) {
-      const target = event.target as HTMLElement | null;
-      if (notesRef.current?.contains(target) || target?.closest("[data-notes]")) {
-        return;
-      }
-      setShowNotes(false);
-    }
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onDown);
-    };
-  }, [showNotes]);
+  const closeNotes = useCallback(() => setShowNotes(false), []);
+  const closeMenu = useCallback(() => setShowMenu(false), []);
+  useDismiss(showNotes, closeNotes, "[data-notes]");
+  useDismiss(showMenu, closeMenu, "[data-menu]");
+
+  function openView(id: ViewId) {
+    setView(id);
+    setLayers(id === "atlas" ? ATLAS_ONLY : EVENTS_ONLY);
+    setShowMenu(false);
+  }
+
+  const themeButton = (
+    <button
+      type="button"
+      className="icon-btn theme-btn"
+      onClick={toggleTheme}
+      aria-label={theme === "mafia" ? "Switch to light theme" : "Switch to dark theme"}
+      title={theme === "mafia" ? "Agency (light)" : "Mafia (dark)"}
+    >
+      {theme === "mafia" ? <Sun size={16} /> : <Moon size={16} />}
+      <span className="theme-name">{theme === "mafia" ? "Mafia" : "Agency"}</span>
+    </button>
+  );
 
   return (
     <div className="page">
@@ -371,18 +376,7 @@ export default function App() {
             {api.version && <span className="api-version">v{api.version}</span>}
           </span>
 
-          <button
-            type="button"
-            className="icon-btn theme-btn"
-            onClick={toggleTheme}
-            aria-label={theme === "mafia" ? "Switch to light theme" : "Switch to dark theme"}
-            title={theme === "mafia" ? "Agency (light)" : "Mafia (dark)"}
-          >
-            {theme === "mafia" ? <Sun size={16} /> : <Moon size={16} />}
-            <span className="theme-name">
-              {theme === "mafia" ? "Mafia" : "Agency"}
-            </span>
-          </button>
+          {themeButton}
 
           <button
             type="button"
@@ -396,7 +390,7 @@ export default function App() {
           </button>
 
           {showNotes && (
-            <div className="notes" ref={notesRef}>
+            <div className="notes" data-notes>
               <div className="notes-head">
                 <span>Workspace notes</span>
                 <button type="button" onClick={() => setShowNotes(false)} aria-label="Close notes">
@@ -414,6 +408,50 @@ export default function App() {
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          className={`icon-btn menu-btn ${showMenu ? "is-on" : ""}`}
+          onClick={() => setShowMenu((v) => !v)}
+          aria-label={showMenu ? "Close menu" : "Open menu"}
+          aria-expanded={showMenu}
+          data-menu
+        >
+          {showMenu ? <X size={18} /> : <Menu size={18} />}
+        </button>
+
+        {showMenu && (
+          <div className="phone-menu" data-menu>
+            <label className="search">
+              <Search size={15} />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search records"
+                aria-label="Search records"
+              />
+            </label>
+            <nav className="phone-links" aria-label="Sections">
+              {VIEWS.map((v) => {
+                const Icon = v.icon;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    className={`phone-link ${view === v.id ? "is-on" : ""}`}
+                    onClick={() => openView(v.id)}
+                    aria-current={view === v.id ? "page" : undefined}
+                  >
+                    <Icon size={15} strokeWidth={1.7} />
+                    {v.label}
+                  </button>
+                );
+              })}
+            </nav>
+            {themeButton}
+          </div>
+        )}
       </header>
 
       <nav className="tabs" aria-label="Sections">
@@ -424,10 +462,7 @@ export default function App() {
               key={v.id}
               type="button"
               className={`tab ${view === v.id ? "is-on" : ""}`}
-              onClick={() => {
-                setView(v.id);
-                setLayers(v.id === "atlas" ? ATLAS_ONLY : EVENTS_ONLY);
-              }}
+              onClick={() => openView(v.id)}
               aria-current={view === v.id ? "page" : undefined}
             >
               <Icon size={15} strokeWidth={1.7} />

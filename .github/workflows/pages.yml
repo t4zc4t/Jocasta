@@ -11,7 +11,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # write, so the build can update the data-backup branch
+  contents: write
   pages: write
   id-token: write
 
@@ -26,7 +27,8 @@ env:
   GDELT_FILES: "96"
   # files from earlier deploys are cached, so the site keeps this many days
   GDELT_DAYS: "30"
-  # the published data files, kept when a fresh fetch fails
+  # the published data files, the last resort when a fetch fails and the
+  # backup has no copy
   LIVE_DATA: "https://t4zc4t.github.io/Jocasta/data"
 
 jobs:
@@ -55,6 +57,13 @@ jobs:
           path: api/data/sipri
           key: sipri-${{ github.run_id }}
           restore-keys: sipri-
+      # last good copy of each data file, on its own branch so main stays clean
+      - id: backup
+        uses: actions/checkout@v7
+        continue-on-error: true
+        with:
+          ref: data-backup
+          path: backup
       - name: Build data files
         working-directory: api
         run: |
@@ -66,14 +75,37 @@ jobs:
           uv run python -m jocasta.importers.ucdp data/GEDEvent_v*.csv "${years[@]}"
           uv run python -m jocasta.importers.gdelt --files "$GDELT_FILES" --keep-days "$GDELT_DAYS" || echo "GDELT skipped this deploy"
           uv run python -m jocasta.export ../web/public/data
-          # a job that fails keeps the copy that's live now instead of dropping it
-          keep_live() {
-            curl -fsSL --retry 3 -o "../web/public/data/$1" "$LIVE_DATA/$1" && echo "Kept the live $1" || echo "No live $1 to keep"
+          # a job that works refreshes the backup, one that fails puts back the
+          # last good copy instead of dropping the file
+          restore() {
+            if [ -s "../backup/$1" ]; then
+              cp "../backup/$1" ../web/public/data/ && echo "Restored $1 from the backup"
+            else
+              curl -fsSL --retry 3 -o "../web/public/data/$1" "$LIVE_DATA/$1" && echo "Kept the live $1" || echo "No copy of $1 to keep"
+            fi
           }
-          uv run python -m jocasta.atlas ../web/public/data || keep_live atlas.json
-          uv run python -m jocasta.movement ../web/public/data || keep_live movement.json
-          uv run python -m jocasta.forces ../web/public/data || keep_live forces.json
-          uv run python -m jocasta.deals ../web/public/data --cache data/sipri || keep_live deals.json
+          build() {
+            local file=$1; shift
+            if "$@"; then
+              if [ -d ../backup/.git ]; then cp "../web/public/data/$file" ../backup/; fi
+            else
+              restore "$file"
+            fi
+          }
+          build atlas.json uv run python -m jocasta.atlas ../web/public/data
+          build movement.json uv run python -m jocasta.movement ../web/public/data
+          build forces.json uv run python -m jocasta.forces ../web/public/data
+          build deals.json uv run python -m jocasta.deals ../web/public/data --cache data/sipri
+      - name: Save the backup
+        if: github.ref == 'refs/heads/main' && steps.backup.outcome == 'success'
+        working-directory: backup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          # only the latest copies matter, so the branch keeps one commit
+          git diff --cached --quiet || git commit -q --amend -m "Update data backup"
+          git push --force
       - uses: actions/setup-node@v7
         with:
           node-version: 26

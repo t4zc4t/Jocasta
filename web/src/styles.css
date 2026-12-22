@@ -590,6 +590,17 @@ kbd {
   background: var(--panel-2);
 }
 
+/* shown in place of a map that couldn't start */
+.map-failed {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 60px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 14px;
+}
+
 /* maplibre sets position: relative on its container, so size it directly */
 .map-canvas {
   position: absolute;

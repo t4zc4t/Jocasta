@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import MapGuard from "./MapGuard";
 import type { JamZone } from "./WatchMap";
 
 const WatchMap = lazy(() => import("./WatchMap"));
@@ -150,9 +151,11 @@ export default function DarkWatch() {
             </span>
             <span className="watch-updated">updated {ago(data.updated, now)}</span>
           </div>
-          <Suspense fallback={null}>
-            <WatchMap events={mapPoints} zones={zones} />
-          </Suspense>
+          <MapGuard>
+            <Suspense fallback={null}>
+              <WatchMap events={mapPoints} zones={zones} />
+            </Suspense>
+          </MapGuard>
           {shown.length === 0 && (
             <p className="panel-note">Nothing yet. The watch checks every 30 minutes.</p>
           )}

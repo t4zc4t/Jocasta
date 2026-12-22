@@ -7,12 +7,15 @@ threshold), not from tracking any single ship. Run with a folder:
 
 For each chokepoint it keeps the last 90 days, the average day over the
 past year and how the last 7 days compare to it. PortWatch runs about a
-week behind, so the newest day is never today.
+week behind, so the newest day is never today. PortWatch shares a request
+limit between everyone who uses it, so a busy minute gets a retry, and a run
+that still gets nothing writes nothing, so the last copy stays.
 """
 
 import argparse
 import json
 import sys
+import time
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -28,9 +31,24 @@ FIELDS = ["date", "portid", "portname", "n_total", "n_tanker", "n_container"]
 PAGE = 5000
 SHOWN = 90
 YEAR = 365
+# PortWatch's limit resets every minute
+TRIES = 3
+WAIT = 65
 
 
-def fetch(since: date) -> list[dict[str, object]]:
+def _page(url: str, wait=time.sleep) -> list[dict[str, object]]:
+    for attempt in range(TRIES):
+        with urllib.request.urlopen(url, timeout=60) as response:
+            body = json.load(response)
+        if "error" not in body:
+            return [f["attributes"] for f in body.get("features", [])]
+        if body["error"].get("code") != 429 or attempt == TRIES - 1:
+            raise RuntimeError(f"PortWatch refused the query: {body['error']}")
+        wait(WAIT)
+    return []
+
+
+def fetch(since: date, wait=time.sleep) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     while True:
         query = urllib.parse.urlencode(
@@ -43,9 +61,7 @@ def fetch(since: date) -> list[dict[str, object]]:
                 "f": "json",
             }
         )
-        with urllib.request.urlopen(f"{FEED}?{query}", timeout=60) as response:
-            body = json.load(response)
-        page = [f["attributes"] for f in body.get("features", [])]
+        page = _page(f"{FEED}?{query}", wait)
         rows += page
         if len(page) < PAGE:
             return rows
@@ -95,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     data = summarise(fetch(date.today() - timedelta(days=YEAR + 14)))
+    if not data["chokepoints"]:
+        raise SystemExit("PortWatch sent no chokepoints, nothing written")
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "movement.json").write_text(
         json.dumps(data, separators=(",", ":")), encoding="utf-8"

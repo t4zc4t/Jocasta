@@ -305,6 +305,13 @@ kbd {
   font-size: 14px;
 }
 
+/* phone menu: the header's tools and the tabs move in here when they don't fit */
+
+.menu-btn,
+.phone-menu {
+  display: none;
+}
+
 /* tabs */
 
 .tabs {
@@ -1179,6 +1186,95 @@ a.panel-small {
 
   .footer {
     flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  .masthead {
+    flex-wrap: nowrap;
+  }
+
+  .masthead-tools,
+  .tabs {
+    display: none;
+  }
+
+  .menu-btn {
+    display: grid;
+    flex: none;
+  }
+
+  .phone-menu {
+    position: absolute;
+    top: calc(100% - 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--red);
+    background: var(--panel-2);
+    box-shadow: var(--shadow);
+  }
+
+  .phone-menu .search {
+    width: 100%;
+  }
+
+  .phone-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .phone-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--panel);
+    color: var(--soft);
+    text-align: left;
+  }
+
+  .phone-link.is-on {
+    border-color: var(--red);
+    color: var(--text);
+  }
+
+  .phone-menu .theme-btn {
+    align-self: flex-start;
+    width: auto;
+    padding: 0 11px;
+  }
+
+  .phone-menu .theme-name {
+    display: inline;
+  }
+}
+
+@media (max-width: 400px) {
+  .brand {
+    gap: 12px;
+  }
+
+  .moon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand-name {
+    font-size: 26px;
+  }
+
+  .brand-sub {
+    font-size: 9px;
+    letter-spacing: 0.08em;
   }
 }
 

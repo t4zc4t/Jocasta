@@ -1,0 +1,56 @@
+name: Preview
+
+on:
+  push:
+    branches: [map-fallback]
+
+permissions:
+  contents: read
+
+env:
+  LIVE_DATA: "https://t4zc4t.github.io/Jocasta/data"
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci && npm run build
+      - name: Live data
+        run: |
+          mkdir -p dist/data
+          for f in index.json atlas.json movement.json forces.json deals.json; do curl -fsSL -o "dist/data/$f" "$LIVE_DATA/$f" || true; done
+          python3 -c "import json;i=json.load(open('dist/data/index.json'));print(list(i)[:5])" || true
+      - name: Shots
+        run: |
+          npx --yes playwright@1.63.0 install --with-deps chromium >/dev/null
+          npx vite preview --port 4173 > vite.log 2>&1 &
+          sleep 5
+          cat > shots.mjs <<'JS'
+          import { chromium } from "playwright";
+          for (const [label, args] of [["nogl", ["--disable-webgl", "--disable-3d-apis"]], ["gl", []]]) {
+            const b = await chromium.launch({ args });
+            const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+            const errors = [];
+            p.on("pageerror", (e) => errors.push(String(e).slice(0, 120)));
+            await p.goto("http://localhost:4173/");
+            await p.waitForTimeout(6000);
+            const overview = await p.evaluate(() => ({ h1: document.querySelector("h1")?.innerText, height: document.documentElement.scrollHeight, failed: document.querySelectorAll(".map-failed").length }));
+            console.log(label, "overview", JSON.stringify(overview));
+            await p.screenshot({ path: `shots/${label}-overview.jpg`, quality: 50 });
+            await p.getByRole("button", { name: "Movement" }).first().click();
+            await p.waitForTimeout(6000);
+            const movement = await p.evaluate(() => ({ h1: document.querySelector("h1")?.innerText, height: document.documentElement.scrollHeight, failed: document.querySelectorAll(".map-failed").length }));
+            console.log(label, "movement", JSON.stringify(movement), "errors", errors.length, errors[0] || "");
+            await p.screenshot({ path: `shots/${label}-movement.jpg`, quality: 50 });
+            await b.close();
+          }
+          JS
+          mkdir -p shots && npm i --no-save playwright@1.63.0 >/dev/null && node shots.mjs
+          for f in shots/nogl-*.jpg; do base64 -w 2000 "$f" | sed "s|^|IMG $(basename "$f") |"; done

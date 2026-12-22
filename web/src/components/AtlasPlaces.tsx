@@ -110,7 +110,9 @@ export default function AtlasPlaces({ places, layers, query }: AtlasPlacesProps)
                     aria-expanded={open}
                     onClick={() => setOpenRow(open ? null : p)}
                   >
-                    <span className="list-title">{p.label}</span>
+                    <span className="list-title">
+                      <span className="list-name">{p.label}</span>
+                    </span>
                     <span className="list-num">{LAYER_LABEL[p.kind]}</span>
                     <span className="list-sub">
                       {[p.type, p.country].filter(Boolean).join(" · ")}

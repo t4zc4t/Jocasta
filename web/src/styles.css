@@ -1665,6 +1665,12 @@ a.panel-small {
   white-space: nowrap;
 }
 
+/* a bare text node can't take an ellipsis inside the flex row */
+.list-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .list-title svg {
   flex: none;
   color: var(--red-text);
@@ -1795,6 +1801,11 @@ a.panel-small {
 }
 
 @media (max-width: 560px) {
+  /* the full width pushed card headings past the card's edge at 360px */
+  .picker-button {
+    min-width: 140px;
+  }
+
   /* on a phone the layer buttons wrap and ran under the map credit */
   .legend {
     top: 42px;

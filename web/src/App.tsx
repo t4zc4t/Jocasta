@@ -42,6 +42,7 @@ import {
   type Signal,
 } from "./data/sample";
 import { toRecords, toSignal } from "./data/fromApi";
+import MapGuard from "./components/MapGuard";
 import {
   useApiEvents,
   useApiRange,
@@ -640,9 +641,11 @@ export default function App() {
             </div>
 
             <div className="map-shell">
-              <Suspense fallback={<MapLoading />}>
-                <WorldMap activeLayers={layers} records={records} />
-              </Suspense>
+              <MapGuard>
+                <Suspense fallback={<MapLoading />}>
+                  <WorldMap activeLayers={layers} records={records} />
+                </Suspense>
+              </MapGuard>
               <span className="map-count">
                 {pad(records.filter((r) => layers[r.kind]).length)}{" "}
                 {view === "atlas" ? "places" : live ? (local ? "local records" : "published records") : "sample records"}

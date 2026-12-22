@@ -122,7 +122,7 @@ Jocasta is a free, open source strategic research workstation, live at t4zc4t.gi
 How it fits together: api/ is the evidence core (append-only SQLite store, every change a new version) with a read-only local API. On every deploy the Deploy site workflow imports UCDP and GDELT, builds the atlas, movement, forces and deals files and exports static monthly JSON into web/public/data. The dashboard in web/ reads the local API when it's running, the published files when it isn't, and sample data when neither is there.
 
 Folders
-- web/src/: App.tsx (the dashboard, its tabs and the phone menu), components/ (WorldMap, EventPanel, Forces, Deals, Chokepoints, DarkWatch, WatchMap, and the shared Pager and Picker that every paged list and dropdown uses), lib/ (api.ts for the local API, published.ts for the static files, atlas.ts, theme.ts, dismiss.ts that closes the notes and phone menu on Escape or a tap outside), data/ (sample.ts demo records, fromApi.ts).
+- web/src/: App.tsx (the dashboard, its tabs and the phone menu), components/ (WorldMap, EventPanel, Forces, Deals, Chokepoints, DarkWatch, WatchMap, the shared Pager and Picker that every paged list and dropdown uses, and MapGuard that wraps every map), lib/ (api.ts for the local API, published.ts for the static files, atlas.ts, theme.ts, dismiss.ts that closes the notes and phone menu on Escape or a tap outside), data/ (sample.ts demo records, fromApi.ts).
 - api/src/jocasta/: store.py (the store and replay), event.py, claim.py, source.py (the models), app.py (the read-only API), export.py (static files), importers/ (UCDP, GDELT), atlas.py (military places and energy sites from Wikidata), movement.py (chokepoint traffic), forces.py (nuclear.toml plus World Bank numbers), deals.py (SIPRI arms deals), darkwatch.py, jamming.py and icao.py (Dark Watch), sources.toml (every source with its licence and terms), seed.py (demo data).
 - api/tests/: the pytest tests.
 - docs/ROADMAP.md: the long-term phases and the lines it won't cross.
@@ -145,6 +145,7 @@ Running it
 - SIPRI's terms only allow free use for less than a tenth of its database, so never load more than one year of deals.
 - GitHub drops a lot of scheduled runs, so schedules are kept thin and every run is safe to repeat. Dark Watch ran only 4 to 6 times a day on GitHub's schedule alone, which is why the outside timer starts it.
 - A GPS zone needs at least 2 aircraft with a poor fix. One odd receiver painted false zones before.
+- A map that couldn't start, in a browser without WebGL, took the whole page down and left it blank. Every map sits inside MapGuard, so it drops to one line and the rest of the page stays.
 - Every deploy builds the data from scratch, so a failed fetch used to drop that file from the live site. A World Bank timeout emptied the Forces page, and PortWatch's shared request limit (it answers with an error, not an empty list) emptied Movement. Failed jobs now put back the last good copy from the data-backup branch, and Movement retries a busy minute and never writes an empty file. Keeping only the live copy wasn't enough, since the live Movement file was already empty by then.
 
 ## Decisions log

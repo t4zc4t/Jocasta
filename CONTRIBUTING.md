@@ -47,6 +47,7 @@ They cover everything a project shows: site pages, popups, settings pages, panel
 
 Text
 - Titles, short labels, bare numbers and one-line notes only. No intro paragraphs, explaining subtitles or method notes on screen, those go in the README.
+- Short wording on every page, never the full wording for something obvious. A count goes in brackets after its name, Erangel (6), not "Erangel, 6 matches". A table heading is a word or the usual short form (Pts, Place, Kills). Text the page works without comes out.
 - No leftover or placeholder text.
 - Never name, list, link or credit data sources on screen. The only exceptions are a credit a licence legally requires, which I decide on, and the filing links on Market Study.
 - No decorative foreign-language text.
@@ -167,3 +168,4 @@ Running it
 - 2026-12-22: Phone menu made a rule for every site, rows of header links were getting cut off on phones. This site gets it with its next change.
 - 2026-12-22: Good data files are backed up on their own data-backup branch, so a failed source never leaves a page empty. Movement got its 28 chokepoints back from the 21 Dec build.
 - 2026-12-27: A job that runs by itself gets run by hand once right after a fix, made a rule for every repo, waiting for the next turn leaves a bad fix standing for hours.
+- 2026-12-30: Short labels, short table headings and no text a page works without made a rule for every repo, long wording for obvious things looked bad on the pages.
